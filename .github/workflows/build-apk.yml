@@ -30,8 +30,18 @@ jobs:
       - name: Build web assets & sync Capacitor
         run: |
           npm run build
-          npm install --no-save --legacy-peer-deps @capacitor/cli @capacitor/android
-          if [ ! -f capacitor.config.json ] && [ ! -f capacitor.config.ts ]; then
+          npm install --no-save --legacy-peer-deps @capacitor/cli @capacitor/android typescript
+          if [ -f capacitor.config.ts ]; then
+            node -e '
+              const fs = require("fs");
+              const ts = fs.readFileSync("capacitor.config.ts", "utf8");
+              const appId = (ts.match(/appId\s*:\s*["'\''`]([^"'\''`]+)["'\''`]/) || [])[1] || "com.mitraarja.app";
+              const appName = (ts.match(/appName\s*:\s*["'\''`]([^"'\''`]+)["'\''`]/) || [])[1] || "MitraArja";
+              const webDir = (ts.match(/webDir\s*:\s*["'\''`]([^"'\''`]+)["'\''`]/) || [])[1] || "dist";
+              fs.writeFileSync("capacitor.config.json", JSON.stringify({ appId, appName, webDir }, null, 2));
+              fs.unlinkSync("capacitor.config.ts");
+            '
+          elif [ ! -f capacitor.config.json ]; then
             npx cap init "MitraArja" "com.mitraarja.app" --web-dir dist
           fi
           if [ ! -d android ]; then
