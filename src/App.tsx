@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { 
   UserProfile, 
   UserRole, 
@@ -11,7 +11,8 @@ import {
   FraudAlert, 
   AdminStats,
   OrderStatus,
-  ServiceType
+  ServiceType,
+  AuthInitialTab
 } from './types';
 import { 
   INITIAL_USERS, 
@@ -23,11 +24,12 @@ import {
   INITIAL_FRAUD_ALERTS, 
   INITIAL_ADMIN_STATS,
   INITIAL_DONATIONS,
-  INITIAL_EMERGENCIES
+  INITIAL_EMERGENCIES,
+  INITIAL_LOCAL_SERVICES
 } from './data/mockData';
-import { DonationCampaign, EmergencyRequest } from './types';
+import { DonationCampaign, EmergencyRequest, LocalServiceItem } from './types';
 import { SplashScreen } from './components/common/SplashScreen';
-import { AuthModal, AuthInitialTab } from './components/auth/AuthModal';
+import { AuthModal } from './components/auth/AuthModal';
 import { HomeScreen } from './components/customer/HomeScreen';
 import { StoreDetailModal } from './components/customer/StoreDetailModal';
 import { PackageDeliveryModal } from './components/customer/PackageDeliveryModal';
@@ -38,9 +40,11 @@ import { OrderTrackingModal } from './components/customer/OrderTrackingModal';
 import { ChatModal } from './components/customer/ChatModal';
 import { OrdersHistoryView } from './components/customer/OrdersHistoryView';
 import { CustomerProfileView } from './components/customer/CustomerProfileView';
+import { LocalServicesDirectoryView } from './components/customer/LocalServicesDirectoryView';
 import { MerchantDashboard } from './components/merchant/MerchantDashboard';
 import { CourierDashboard } from './components/courier/CourierDashboard';
 import { AdminDashboard } from './components/admin/AdminDashboard';
+import { BackendAdminModal } from './components/auth/BackendAdminModal';
 import { DriverLogo } from './components/common/DriverLogo';
 import { OjekRideModal } from './components/customer/OjekRideModal';
 
@@ -58,7 +62,9 @@ import {
   MapPin,
   Sparkles,
   Heart,
-  AlertTriangle
+  AlertTriangle,
+  Wrench,
+  Scan
 } from 'lucide-react';
 
 export default function App() {
@@ -70,8 +76,29 @@ export default function App() {
   const [currentRole, setCurrentRole] = useState<UserRole>('customer');
   const [showSplash, setShowSplash] = useState(!isAutostart);
   const [showAuthModal, setShowAuthModal] = useState(false);
-  const [authInitialTab, setAuthInitialTab] = useState<AuthInitialTab>('whatsapp');
+  const [authInitialTab, setAuthInitialTab] = useState<AuthInitialTab>('facelogin');
+  const [showBackendAdminModal, setShowBackendAdminModal] = useState(false);
   const [showRoleMenu, setShowRoleMenu] = useState(false);
+
+  // Check URL ?backend=admin or shortcut for backend admin login
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      const urlParams = new URLSearchParams(window.location.search);
+      if (urlParams.get('backend') === 'admin' || urlParams.get('admin') === 'backend') {
+        setShowBackendAdminModal(true);
+      }
+
+      const handleKeyDown = (e: KeyboardEvent) => {
+        if ((e.ctrlKey && e.shiftKey && e.key.toLowerCase() === 'a') || (e.altKey && e.key.toLowerCase() === 'a')) {
+          e.preventDefault();
+          setShowBackendAdminModal(prev => !prev);
+        }
+      };
+
+      window.addEventListener('keydown', handleKeyDown);
+      return () => window.removeEventListener('keydown', handleKeyDown);
+    }
+  }, []);
 
   // Database States
   const [merchants, setMerchants] = useState<Merchant[]>(INITIAL_MERCHANTS);
@@ -83,10 +110,11 @@ export default function App() {
   const [adminStats, setAdminStats] = useState<AdminStats>(INITIAL_ADMIN_STATS);
   const [donations, setDonations] = useState<DonationCampaign[]>(INITIAL_DONATIONS);
   const [emergencies, setEmergencies] = useState<EmergencyRequest[]>(INITIAL_EMERGENCIES);
+  const [localServices, setLocalServices] = useState<LocalServiceItem[]>(INITIAL_LOCAL_SERVICES);
 
   // Cart & Modals
   const [cart, setCart] = useState<CartItem[]>([]);
-  const [activeCustomerTab, setActiveCustomerTab] = useState<'home' | 'orders' | 'chat' | 'profile'>('home');
+  const [activeCustomerTab, setActiveCustomerTab] = useState<'home' | 'orders' | 'services' | 'profile'>('home');
   const [selectedMerchantForDetail, setSelectedMerchantForDetail] = useState<Merchant | null>(null);
   const [showOjekModal, setShowOjekModal] = useState(false);
   const [showPackageDelivery, setShowPackageDelivery] = useState(false);
@@ -338,6 +366,7 @@ export default function App() {
         <SplashScreen 
           onStart={() => setShowSplash(false)}
           onOpenAuth={handleOpenAuth}
+          onOpenBackendAdmin={() => setShowBackendAdminModal(true)}
         />
         <AuthModal
           isOpen={showAuthModal}
@@ -346,6 +375,15 @@ export default function App() {
           onLoginSuccess={(user) => {
             setCurrentUser(user);
             setCurrentRole(user.role);
+            setShowSplash(false);
+          }}
+        />
+        <BackendAdminModal
+          isOpen={showBackendAdminModal}
+          onClose={() => setShowBackendAdminModal(false)}
+          onLoginSuccess={(adminUser) => {
+            setCurrentUser(adminUser);
+            setCurrentRole('admin');
             setShowSplash(false);
           }}
         />
@@ -427,14 +465,15 @@ export default function App() {
                 )}
               </button>
               <button
-                onClick={() => setActiveCustomerTab('chat')}
-                className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
-                  activeCustomerTab === 'chat'
+                onClick={() => setActiveCustomerTab('services')}
+                className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 ${
+                  activeCustomerTab === 'services'
                     ? 'bg-white text-blue-800 shadow-xs'
                     : 'text-slate-600 hover:text-slate-900'
                 }`}
               >
-                Chat
+                <Wrench className="w-3.5 h-3.5 text-blue-600" />
+                <span>JASA</span>
               </button>
               <button
                 onClick={() => setShowDonationModal(true)}
@@ -479,26 +518,25 @@ export default function App() {
               <span className="font-mono font-black text-rose-600">-{currentUser.credibilityScore?.minus ?? 0}</span>
             </button>
 
-            {/* Dedicated Admin Portal button (Top Header) */}
-            <button
-              onClick={() => {
-                if (currentRole === 'admin') {
-                  handleSwitchRole('customer');
-                } else {
-                  handleOpenAuth('admin');
-                }
-              }}
-              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer shadow-xs ${
-                currentRole === 'admin'
-                  ? 'bg-slate-950 text-sky-400 border border-blue-500/50'
-                  : 'bg-slate-900 hover:bg-slate-800 text-white border border-slate-800'
-              }`}
-            >
-              <Lock className="w-3.5 h-3.5 text-sky-400" />
-              <span className="hidden sm:inline">
-                {currentRole === 'admin' ? 'Keluar Admin' : 'Khusus Admin'}
-              </span>
-            </button>
+            {/* Face Login Fast Action or Exit Backend */}
+            {currentRole === 'admin' ? (
+              <button
+                onClick={() => handleSwitchRole('customer')}
+                className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-rose-950 text-rose-300 border border-rose-500/40 hover:bg-rose-900 transition-all cursor-pointer shadow-xs"
+              >
+                <LogOut className="w-3.5 h-3.5 text-rose-400" />
+                <span className="hidden sm:inline">Keluar Backend</span>
+              </button>
+            ) : (
+              <button
+                onClick={() => handleOpenAuth('facelogin')}
+                className="flex items-center gap-1.5 px-3 py-1.5 bg-gradient-to-r from-blue-900 to-sky-800 hover:from-blue-800 hover:to-sky-700 text-white border border-sky-400/30 rounded-xl text-xs font-bold shadow-2xs transition-all cursor-pointer"
+                title="Masuk dengan Face Login Biometrik"
+              >
+                <Scan className="w-3.5 h-3.5 text-sky-300" />
+                <span className="hidden sm:inline">Face Login</span>
+              </button>
+            )}
 
             {/* Role & Account Switcher Dropdown */}
             <div className="relative">
@@ -507,7 +545,7 @@ export default function App() {
                 className="flex items-center gap-1.5 px-3 py-1.5 bg-white hover:bg-slate-50 border border-slate-300 rounded-xl text-xs font-bold text-slate-800 shadow-2xs transition-colors cursor-pointer"
               >
                 <span className="w-2 h-2 rounded-full bg-emerald-500" />
-                <span className="capitalize">{currentRole}</span>
+                <span className="capitalize">{currentRole === 'admin' ? 'Backend Admin' : currentRole}</span>
                 <ChevronDown className="w-3.5 h-3.5 text-slate-400" />
               </button>
 
@@ -552,15 +590,16 @@ export default function App() {
                     <span>Dashboard Mitra Driver</span>
                   </button>
 
-                  <button
-                    onClick={() => handleSwitchRole('admin')}
-                    className={`w-full text-left px-2.5 py-2 rounded-xl flex items-center gap-2 font-semibold transition-colors cursor-pointer ${
-                      currentRole === 'admin' ? 'bg-slate-900 text-emerald-300 font-bold' : 'hover:bg-slate-100 text-slate-800'
-                    }`}
-                  >
-                    <Lock className="w-4 h-4 text-emerald-500" />
-                    <span>Super Admin Platform</span>
-                  </button>
+                  {/* Backend Admin option only visible when already logged into backend */}
+                  {currentRole === 'admin' && (
+                    <button
+                      onClick={() => handleSwitchRole('admin')}
+                      className="w-full text-left px-2.5 py-2 rounded-xl flex items-center gap-2 font-semibold bg-slate-900 text-emerald-300 font-bold transition-colors cursor-pointer"
+                    >
+                      <Lock className="w-4 h-4 text-emerald-500" />
+                      <span>Dashboard Backend Admin</span>
+                    </button>
+                  )}
 
                   <div className="border-t border-slate-100 mt-1 pt-1">
                     <button
@@ -585,7 +624,7 @@ export default function App() {
         
         {/* CUSTOMER VIEW: Clean responsive mobile/web container */}
         {currentRole === 'customer' && (
-          <div className="w-full max-w-2xl mx-auto bg-white min-h-[calc(100vh-64px)] shadow-xs border-x border-slate-200/60 p-4 relative pb-24 md:pb-12">
+          <div className="w-full max-w-2xl mx-auto bg-white min-h-[calc(100vh-56px)] shadow-xs border-x border-slate-200/60 p-3 sm:p-4 relative pb-20 md:pb-10">
             
             {activeCustomerTab === 'home' && (
               <HomeScreen
@@ -597,6 +636,7 @@ export default function App() {
                 onSelectMerchant={(m) => setSelectedMerchantForDetail(m)}
                 onOpenService={handleOpenService}
                 onOpenOrderTracking={(ord) => setTrackingOrder(ord)}
+                onNavigateTab={(tab) => setActiveCustomerTab(tab)}
               />
             )}
 
@@ -608,15 +648,11 @@ export default function App() {
               />
             )}
 
-            {activeCustomerTab === 'chat' && (
-              <div className="py-2">
-                <ChatModal
-                  order={activeOrder || orders[0]}
-                  currentUser={currentUser}
-                  isOpen={true}
-                  onClose={() => setActiveCustomerTab('home')}
-                />
-              </div>
+            {activeCustomerTab === 'services' && (
+              <LocalServicesDirectoryView
+                services={localServices}
+                onRegisterService={(newSrv) => setLocalServices(prev => [newSrv, ...prev])}
+              />
             )}
 
             {activeCustomerTab === 'profile' && (
@@ -627,15 +663,15 @@ export default function App() {
               />
             )}
 
-            {/* Mobile Bottom Navigation Bar (Hidden on Desktop) */}
-            <nav className="fixed bottom-0 left-0 right-0 md:hidden bg-white/95 backdrop-blur-md border-t border-slate-200 px-3 py-2 flex items-center justify-around z-30 shadow-lg">
+            {/* Mobile Bottom Navigation Bar (Hidden on Desktop, Compact & Fast) */}
+            <nav className="fixed bottom-0 left-0 right-0 md:hidden bg-white/95 backdrop-blur-md border-t border-slate-200/80 px-2 py-1.5 flex items-center justify-around z-30 shadow-md h-14">
               <button
                 onClick={() => setActiveCustomerTab('home')}
                 className={`flex flex-col items-center gap-0.5 text-[10px] font-bold transition-colors cursor-pointer ${
                   activeCustomerTab === 'home' ? 'text-blue-700' : 'text-slate-400 hover:text-slate-700'
                 }`}
               >
-                <Home className="w-5 h-5" />
+                <Home className="w-4.5 h-4.5" />
                 <span>Beranda</span>
               </button>
 
@@ -652,15 +688,16 @@ export default function App() {
                 )}
               </button>
 
+              {/* TAB JASA LOKAL (Menggantikan Chat Langsung di Bottom Nav) */}
               <button
-                onClick={() => setActiveCustomerTab('chat')}
+                onClick={() => setActiveCustomerTab('services')}
                 className={`flex flex-col items-center gap-0.5 text-[10px] font-bold relative transition-colors cursor-pointer ${
-                  activeCustomerTab === 'chat' ? 'text-blue-700' : 'text-slate-400 hover:text-slate-700'
+                  activeCustomerTab === 'services' ? 'text-blue-700 font-extrabold' : 'text-slate-400 hover:text-slate-700'
                 }`}
               >
-                <MessageSquare className="w-5 h-5" />
-                <span>Chat</span>
-                <span className="w-2 h-2 rounded-full bg-sky-500 absolute top-0 right-2" />
+                <Wrench className="w-5 h-5" />
+                <span>JASA</span>
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 absolute top-0 right-2" />
               </button>
 
               <button
@@ -760,6 +797,17 @@ export default function App() {
         onLoginSuccess={(user) => {
           setCurrentUser(user);
           setCurrentRole(user.role);
+          setShowSplash(false);
+        }}
+      />
+
+      {/* Backend Admin Modal (Isolated for Server Admin Access) */}
+      <BackendAdminModal
+        isOpen={showBackendAdminModal}
+        onClose={() => setShowBackendAdminModal(false)}
+        onLoginSuccess={(adminUser) => {
+          setCurrentUser(adminUser);
+          setCurrentRole('admin');
           setShowSplash(false);
         }}
       />

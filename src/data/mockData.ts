@@ -8,7 +8,8 @@ import {
   AdminStats,
   Order,
   DonationCampaign,
-  EmergencyRequest
+  EmergencyRequest,
+  LocalServiceItem
 } from '../types';
 
 export const INITIAL_USERS: UserProfile[] = [
@@ -738,8 +739,8 @@ export const INITIAL_COURIERS: CourierProfile[] = [
     level: 'Gold',
     isOnline: true,
     isPremiumMember: true,
-    earningsToday: 145000,
-    completedOrdersToday: 9,
+    earningsToday: 0,
+    completedOrdersToday: 0,
     credibilityScore: { plus: 395, minus: 0, totalScore: 395 }
   },
   {
@@ -753,8 +754,8 @@ export const INITIAL_COURIERS: CourierProfile[] = [
     level: 'Silver',
     isOnline: true,
     isPremiumMember: false,
-    earningsToday: 82000,
-    completedOrdersToday: 5,
+    earningsToday: 0,
+    completedOrdersToday: 0,
     credibilityScore: { plus: 180, minus: 1, totalScore: 179 }
   },
   {
@@ -768,8 +769,8 @@ export const INITIAL_COURIERS: CourierProfile[] = [
     level: 'Platinum',
     isOnline: true,
     isPremiumMember: true,
-    earningsToday: 210000,
-    completedOrdersToday: 14,
+    earningsToday: 0,
+    completedOrdersToday: 0,
     credibilityScore: { plus: 510, minus: 0, totalScore: 510 }
   }
 ];
@@ -816,87 +817,19 @@ export const INITIAL_ADS: BannerAd[] = [
   }
 ];
 
-export const INITIAL_ORDERS: Order[] = [
-  {
-    id: 'ord_active_demo',
-    orderNumber: 'ARJA-ORD-20261015-001',
-    customerId: 'user_cust_1',
-    customerName: 'Diva Ageng Nugraha',
-    customerPhone: '081223344556',
-    merchantId: 'm1',
-    merchantName: 'Ayam Geprek Sambal Korek Mas Gondrong',
-    courierId: 'courier_1',
-    courierName: 'Kang Asep Supriatna',
-    courierPhone: '085712348899',
-    courierVehicle: 'Honda Vario 160 (E 4521 AA)',
-    courierPhoto: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=200&q=80',
-    serviceType: 'food',
-    items: [
-      {
-        product: INITIAL_PRODUCTS[0],
-        quantity: 2,
-        notes: 'Level pedas 5 ya mas, banyakin bawang gorengnya'
-      },
-      {
-        product: INITIAL_PRODUCTS[1],
-        quantity: 1,
-        notes: 'Es teh manis dipisah plastiknya'
-      }
-    ],
-    pickupAddress: 'Jl. Ki Buyut Roda No. 42 (Dekat Stasiun Arjawinangun)',
-    destinationAddress: 'Griya Permata Arjawinangun Blok B4 No. 12, Jungjang',
-    distanceKm: 2.4,
-    status: 'on_delivery',
-    paymentMethod: 'cod',
-    paymentStatus: 'pending',
-    subtotal: 60000,
-    deliveryFee: 8800,
-    platformFee: 1500,
-    discount: 5000,
-    total: 65300,
-    courierEarned: 8000,
-    merchantEarned: 54000,
-    platformCommission: 6000,
-    createdAt: '2026-10-15 08:35',
-    estimatedMinutes: 12,
-    progressPercent: 75,
-    customerCredibility: { plus: 148, minus: 0, totalScore: 148 },
-    courierCredibility: { plus: 395, minus: 0, totalScore: 395 },
-    merchantCredibility: { plus: 342, minus: 1, totalScore: 341 },
-    isAntiFakeOrderConfirmed: true
-  }
-];
+export const INITIAL_ORDERS: Order[] = [];
 
-export const INITIAL_FRAUD_ALERTS: FraudAlert[] = [
-  {
-    id: 'fraud_1',
-    type: 'fake_order',
-    severity: 'high',
-    description: '⚠️ PERINGATAN FAKE ORDER: Percobaan pemesanan fiktif COD dengan nomor ganda terdeteksi oleh sistem.',
-    targetUser: '0895-xxxx-8812 (IP Desa Kebonturi)',
-    timestamp: '2026-10-15 07:15',
-    status: 'flagged'
-  },
-  {
-    id: 'fraud_2',
-    type: 'fake_order',
-    severity: 'medium',
-    description: 'Penolakan COD tanpa alasan terverifikasi. Poin kredibilitas dikurangi (-20).',
-    targetUser: 'Akun Tamu (Device ID #90812)',
-    timestamp: '2026-10-14 21:40',
-    status: 'reviewed'
-  }
-];
+export const INITIAL_FRAUD_ALERTS: FraudAlert[] = [];
 
 export const INITIAL_ADMIN_STATS: AdminStats = {
-  gmv: 148500000,
-  platformRevenue: 17820000,
-  netProfit: 12450000,
+  gmv: 0,
+  platformRevenue: 0,
+  netProfit: 0,
   totalUsers: 8420,
   totalMerchants: 265,
   totalCouriers: 142,
-  totalOrders: 11240,
-  activeOrdersCount: 18,
+  totalOrders: 0,
+  activeOrdersCount: 0,
   pendingDonationsCount: 1,
   activeEmergenciesCount: 2
 };
@@ -998,5 +931,177 @@ export const INITIAL_EMERGENCIES: EmergencyRequest[] = [
     responderName: 'Kang Asep (Driver AWD)',
     responderPhone: '085712348899',
     createdAt: '2026-10-22 20:10'
+  }
+];
+
+// DIREKTORI JASA & KEAHLIAN WARGA LOKAL ARJAWINANGUN (BY WONG NANGUN)
+export const INITIAL_LOCAL_SERVICES: LocalServiceItem[] = [
+  {
+    id: 'srv_1',
+    name: 'Pak Rustam Efendi',
+    skillTitle: 'Tukang Ledeng, Pipa Bocor & Pompa Air',
+    category: 'pertukangan',
+    categoryLabel: 'Pertukangan & Ledeng',
+    avatar: 'https://images.unsplash.com/photo-1540569014015-19a7be504e3a?auto=format&fit=crop&w=300&q=80',
+    phone: '081324567810',
+    whatsappNumber: '6281324567810',
+    experienceYears: 14,
+    district: 'Jungjang, Arjawinangun',
+    address: 'Jl. Ki Buyut Roda RT 02/03 Jungjang',
+    priceEstimate: 'Mulai Rp 60.000 / Panggilan',
+    description: 'Ahli perbaikan instalasi pipa air bersih/kotor bocor, pasang toren air, ganti kran macet, service pompa air Shimizu/Wasser mati total atau berdengung.',
+    tags: ['Pipa Bocor', 'Pompa Air', 'Toren Air', 'Kran Air'],
+    credibilityScore: { plus: 420, minus: 0, totalScore: 420 },
+    rating: 4.9,
+    reviewCount: 88,
+    isAvailable: true,
+    isVerified: true
+  },
+  {
+    id: 'srv_2',
+    name: 'Kang Agus Setiawan (Agus AC)',
+    skillTitle: 'Teknisi Servis AC, Kulkas & Mesin Cuci',
+    category: 'elektronik',
+    categoryLabel: 'Elektronik & AC',
+    avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=300&q=80',
+    phone: '085798765432',
+    whatsappNumber: '6285798765432',
+    experienceYears: 9,
+    district: 'Kebonturi, Arjawinangun',
+    address: 'Blok Karang Tengah RT 04 Kebonturi',
+    priceEstimate: 'Cuci AC Rp 55.000 / Unit',
+    description: 'Melayani cuci AC inverter/standar, tambah freon R32/R410A, perbaikan AC bocor air atau tidak dingin, servis kulkas 1 & 2 pintu, dan mesin cuci otomatis.',
+    tags: ['Cuci AC', 'Isi Freon', 'Servis Kulkas', 'Mesin Cuci'],
+    credibilityScore: { plus: 385, minus: 0, totalScore: 385 },
+    rating: 4.9,
+    reviewCount: 112,
+    isAvailable: true,
+    isVerified: true
+  },
+  {
+    id: 'srv_3',
+    name: 'Mas Dani Prasetya (Dani Barber)',
+    skillTitle: 'Tukang Cukur Panggilan Pria & Anak',
+    category: 'personal',
+    categoryLabel: 'Cukur & Grooming',
+    avatar: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=300&q=80',
+    phone: '087822334455',
+    whatsappNumber: '6287822334455',
+    experienceYears: 7,
+    district: 'Jungjang, Arjawinangun',
+    address: 'Griya Permata Arjawinangun Blok C2',
+    priceEstimate: 'Rp 25.000 / Orang (Home Service)',
+    description: 'Cukur rambut rapi di rumah sendiri tanpa antri. Model fade, taper, pompadour, potong balita sabar, kumis & jenggot rapi. Peralatan steril higienis.',
+    tags: ['Cukur Panggilan', 'Potong Rambut', 'Pria & Balita'],
+    credibilityScore: { plus: 260, minus: 0, totalScore: 260 },
+    rating: 4.8,
+    reviewCount: 64,
+    isAvailable: true,
+    isVerified: true
+  },
+  {
+    id: 'srv_4',
+    name: 'Mbak Dewi Sartika (Dewi Bersih)',
+    skillTitle: 'Jasa Bersih Rumah, Kos & Setrika Kilat',
+    category: 'kebersihan',
+    categoryLabel: 'Kebersihan & Asisten',
+    avatar: 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=300&q=80',
+    phone: '081298112233',
+    whatsappNumber: '6281298112233',
+    experienceYears: 6,
+    district: 'Tegalgubug, Arjawinangun',
+    address: 'Desa Tegalgubug Lor RT 01/RW 04',
+    priceEstimate: 'Mulai Rp 40.000 / Jam',
+    description: 'Pembersihan mendalam kamar mandi berkerak, lantai kotor, dapur berminyak, cuci piring pasca hajatan/acara, setrika pakaian rapi wangi, dan bebersih rumah pindahan.',
+    tags: ['Bersih Rumah', 'Setrika Panggilan', 'Kamar Mandi', 'Bersih Kos'],
+    credibilityScore: { plus: 310, minus: 0, totalScore: 310 },
+    rating: 5.0,
+    reviewCount: 79,
+    isAvailable: true,
+    isVerified: true
+  },
+  {
+    id: 'srv_5',
+    name: "Pak Herman 'Bawor'",
+    skillTitle: 'Tukang Bangunan, Renovasi Rumah & Cat',
+    category: 'pertukangan',
+    categoryLabel: 'Bangunan & Cat',
+    avatar: 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?auto=format&fit=crop&w=300&q=80',
+    phone: '082155667788',
+    whatsappNumber: '6282155667788',
+    experienceYears: 18,
+    district: 'Sende, Arjawinangun',
+    address: 'Blok Sawah RT 03/RW 01 Sende',
+    priceEstimate: 'Harian Rp 120.000 / Borongan',
+    description: 'Spesialis pasang keramik lantai/dinding, perbaikan atap bocor genteng/asbes, plester aci rapi, pembuatan sekat gypsum, talang air, plamir & cat tembok.',
+    tags: ['Tukang Bangunan', 'Atap Bocor', 'Pasang Keramik', 'Cat Tembok'],
+    credibilityScore: { plus: 450, minus: 1, totalScore: 449 },
+    rating: 4.9,
+    reviewCount: 95,
+    isAvailable: true,
+    isVerified: true
+  },
+  {
+    id: 'srv_6',
+    name: 'Mang Tatang Motor',
+    skillTitle: 'Montir Motor Panggilan & Tambal Tubeless',
+    category: 'otomotif',
+    categoryLabel: 'Otomotif & Bengkel',
+    avatar: 'https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?auto=format&fit=crop&w=300&q=80',
+    phone: '085811223399',
+    whatsappNumber: '6285811223399',
+    experienceYears: 12,
+    district: 'Jungjang (Area By Pass)',
+    address: 'Pos Pantura By Pass KM 17 Arjawinangun',
+    priceEstimate: 'Mulai Rp 35.000 + Biaya Part',
+    description: 'Motor mogok di jalan atau di rumah? Panggil Mang Tatang. Servis karburator/injeksi, ganti aki, ganti v-belt matic, kuras oli, stel rantai, dan cek kelistrikan.',
+    tags: ['Montir Panggilan', 'Motor Mogok', 'Ganti Oli', 'Aki Motor'],
+    credibilityScore: { plus: 390, minus: 0, totalScore: 390 },
+    rating: 4.8,
+    reviewCount: 82,
+    isAvailable: true,
+    isVerified: true
+  },
+  {
+    id: 'srv_7',
+    name: 'Ibu Hj. Aminah Permak',
+    skillTitle: 'Jasa Jahit, Permak Levis & Resleting',
+    category: 'jahit',
+    categoryLabel: 'Jahit & Fashion',
+    avatar: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=300&q=80',
+    phone: '081388776655',
+    whatsappNumber: '6281388776655',
+    experienceYears: 20,
+    district: 'Jungjang (Pasar Arjawinangun)',
+    address: 'Ruko Pasar Senggol Arjawinangun No. 8',
+    priceEstimate: 'Permak Mulai Rp 15.000 / Potong',
+    description: 'Permak celana jeans potong sambung asli, kecilkan pinggang/kaki celana, ganti resleting jaket/tas, jahit gamis, kebaya, seragam sekolah dan kerja rapi presisi.',
+    tags: ['Permak Levis', 'Jahit Gamis', 'Ganti Resleting', 'Seragam'],
+    credibilityScore: { plus: 280, minus: 0, totalScore: 280 },
+    rating: 4.9,
+    reviewCount: 140,
+    isAvailable: true,
+    isVerified: true
+  },
+  {
+    id: 'srv_8',
+    name: 'Kang Dedi Sedot WC & Saluran',
+    skillTitle: 'Jasa Sedot WC & Saluran Mampet Cepat',
+    category: 'pertukangan',
+    categoryLabel: 'Sanitasi & Sedot WC',
+    avatar: 'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=300&q=80',
+    phone: '087766554433',
+    whatsappNumber: '6287766554433',
+    experienceYears: 10,
+    district: 'Rawagatel, Arjawinangun',
+    address: 'Jl. Raya Rawagatel No. 45',
+    priceEstimate: 'Mulai Rp 150.000 (Selang 50m)',
+    description: 'Penyedotan septic tank penuh tanpa bau menyengat, tembak saluran wastafel atau kloset mampet tanpa bongkar lantai. Armada tangki bersih siap meluncur ke seluruh desa Arjawinangun.',
+    tags: ['Sedot WC', 'Saluran Mampet', 'Septic Tank', 'Kloset'],
+    credibilityScore: { plus: 340, minus: 0, totalScore: 340 },
+    rating: 4.8,
+    reviewCount: 71,
+    isAvailable: true,
+    isVerified: true
   }
 ];

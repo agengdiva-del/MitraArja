@@ -5,23 +5,25 @@ import {
   ShieldCheck, 
   Store, 
   Bike, 
-  Lock, 
   Sparkles,
   Phone,
-  Mail,
-  CheckCircle2,
-  ChevronRight
+  Scan,
+  Lock,
+  CheckCircle2
 } from 'lucide-react';
 import { DriverLogo } from './DriverLogo';
+import { AuthInitialTab } from '../../types';
 
 interface SplashScreenProps {
   onStart: () => void;
-  onOpenAuth: (defaultTab?: 'whatsapp' | 'google' | 'merchant' | 'courier' | 'admin') => void;
+  onOpenAuth: (defaultTab?: AuthInitialTab) => void;
+  onOpenBackendAdmin?: () => void;
 }
 
 export const SplashScreen: React.FC<SplashScreenProps> = ({ 
   onStart, 
-  onOpenAuth
+  onOpenAuth,
+  onOpenBackendAdmin
 }) => {
   return (
     <div 
@@ -42,14 +44,11 @@ export const SplashScreen: React.FC<SplashScreenProps> = ({
           <span>Arjawinangun & Cirebon Barat</span>
         </div>
 
-        {/* Dedicated Admin Portal Button at the Top Right */}
-        <button
-          onClick={() => onOpenAuth('admin')}
-          className="group flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-950/80 hover:bg-slate-900 border border-sky-400/40 hover:border-sky-300 text-xs font-bold text-sky-300 transition-all shadow-md cursor-pointer backdrop-blur-md"
-        >
-          <Lock className="w-3.5 h-3.5 text-sky-400 group-hover:scale-110 transition-transform" />
-          <span>Portal Admin</span>
-        </button>
+        {/* Security Face ID Status Pill (Replaces public admin button) */}
+        <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-950/70 backdrop-blur-md border border-emerald-400/40 text-xs font-bold text-emerald-300 shadow-sm">
+          <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
+          <span>Face ID Protected</span>
+        </div>
       </header>
 
       {/* Main Center Hero & Arjawinangun Delivery Driver Logo */}
@@ -60,21 +59,19 @@ export const SplashScreen: React.FC<SplashScreenProps> = ({
           <DriverLogo size="lg" showBadge={false} />
         </div>
 
-        {/* Branding Typography: Tulisan MITRA & BY WONG NANGUN Dibuat Ringkas, ARJAWINANGUN DELIVERY Dibuat Agak Besar */}
+        {/* Branding Typography */}
         <div className="flex flex-col items-center">
-          {/* Tulisan AWD & By Wong Nangun badge */}
           <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-950/85 border border-sky-400/50 text-[10px] sm:text-[11px] font-black uppercase tracking-[0.22em] text-sky-200 shadow-lg mb-1.5 backdrop-blur-md">
             <span className="w-1.5 h-1.5 rounded-full bg-sky-400 animate-pulse" />
             AWD • BY WONG NANGUN
           </div>
 
-          {/* Tulisan ARJAWINANGUN DELIVERY Agak Besar */}
           <h1 className="text-2xl sm:text-4xl font-black tracking-tight text-white uppercase leading-none drop-shadow-lg">
             ARJAWINANGUN <span className="text-transparent bg-clip-text bg-gradient-to-r from-sky-400 via-cyan-300 to-blue-300">DELIVERY</span>
           </h1>
 
           <p className="text-xs sm:text-sm font-bold tracking-widest text-sky-100 drop-shadow-md mt-1.5 uppercase">
-            Cepat • Aman • Terpercaya
+            Dekene Wong Dewek • Cepat & Terpercaya
           </p>
         </div>
 
@@ -91,67 +88,56 @@ export const SplashScreen: React.FC<SplashScreenProps> = ({
             <span>Apotek</span>
             <span>•</span>
             <span>Kirim Paket</span>
+            <span>•</span>
+            <span>Jasa</span>
           </p>
         </div>
 
-        {/* Value Propositions */}
+        {/* Value Propositions (Modern, fast, secure) */}
         <div className="grid grid-cols-3 gap-2 w-full mt-5 text-left">
           <div className="p-2.5 sm:p-3 rounded-2xl bg-slate-900/60 border border-white/20 backdrop-blur-md shadow-md">
             <span className="text-xs font-black text-sky-400 block mb-0.5">10 Layanan</span>
-            <span className="text-[10px] sm:text-[11px] text-slate-200 leading-tight block">Kuliner, Pasar, Apotek & Paket</span>
+            <span className="text-[10px] sm:text-[11px] text-slate-200 leading-tight block">Kuliner, Pasar, Jasa & Paket</span>
           </div>
           <div className="p-2.5 sm:p-3 rounded-2xl bg-slate-900/60 border border-white/20 backdrop-blur-md shadow-md">
-            <span className="text-xs font-black text-cyan-300 block mb-0.5">Kirim 8 Ribu</span>
-            <span className="text-[10px] sm:text-[11px] text-slate-200 leading-tight block">Tarif flat 2 KM pertama</span>
+            <span className="text-xs font-black text-cyan-300 block mb-0.5">Tarif Murah</span>
+            <span className="text-[10px] sm:text-[11px] text-slate-200 leading-tight block">Mulai 8 Ribu flat 2 KM</span>
           </div>
           <div className="p-2.5 sm:p-3 rounded-2xl bg-slate-900/60 border border-white/20 backdrop-blur-md shadow-md">
-            <span className="text-xs font-black text-blue-300 block mb-0.5">AWD Pay</span>
-            <span className="text-[10px] sm:text-[11px] text-slate-200 leading-tight block">QRIS, Transfer & PPOB</span>
+            <span className="text-xs font-black text-emerald-300 block mb-0.5">Face ID Aman</span>
+            <span className="text-[10px] sm:text-[11px] text-slate-200 leading-tight block">Bebas Fake Order & Penipuan</span>
           </div>
         </div>
       </main>
 
-      {/* Professional Authentication & Entrance Section */}
-      <footer className="relative z-10 w-full max-w-md mx-auto space-y-3 pb-3">
+      {/* Streamlined Entrance Section */}
+      <footer className="relative z-10 w-full max-w-md mx-auto space-y-2.5 pb-2">
         
-        {/* Primary Action: Direct Browse / Tamu */}
+        {/* PRIMARY CTA: Face Login Biometrik */}
         <button
-          onClick={onStart}
-          className="w-full py-3.5 px-6 bg-gradient-to-r from-blue-600 via-sky-500 to-blue-600 hover:from-blue-500 hover:to-sky-400 text-white font-black text-sm sm:text-base rounded-2xl shadow-xl shadow-blue-950/60 active:scale-[0.98] transition-all flex items-center justify-center gap-2 cursor-pointer border border-sky-300/30"
+          onClick={() => onOpenAuth('facelogin')}
+          className="w-full py-3.5 px-6 bg-gradient-to-r from-blue-600 via-sky-500 to-blue-600 hover:from-blue-500 hover:to-sky-400 text-white font-black text-sm sm:text-base rounded-2xl shadow-xl shadow-blue-950/60 active:scale-[0.98] transition-all flex items-center justify-center gap-2.5 cursor-pointer border border-sky-300/40 group"
         >
-          <span>Lanjut Sebagai Tamu & Jelajahi</span>
-          <ArrowRight className="w-5 h-5 text-white" />
+          <Scan className="w-5 h-5 text-sky-200 group-hover:scale-110 transition-transform" />
+          <span>Masuk Cepat Face Login (Wajah)</span>
         </button>
 
-        {/* Login Options: WhatsApp, Google, Email */}
-        <div className="grid grid-cols-3 gap-2">
+        {/* Secondary Actions: WhatsApp Login & Guest Browse */}
+        <div className="grid grid-cols-2 gap-2">
           <button
             onClick={() => onOpenAuth('whatsapp')}
-            className="py-2.5 px-2 rounded-xl bg-slate-950/80 hover:bg-slate-900 border border-sky-400/30 text-xs font-bold text-white flex items-center justify-center gap-1.5 transition-all shadow-md cursor-pointer backdrop-blur-md"
+            className="py-2.5 px-3 rounded-xl bg-slate-950/80 hover:bg-slate-900 border border-sky-400/30 text-xs font-bold text-white flex items-center justify-center gap-1.5 transition-all shadow-md cursor-pointer backdrop-blur-md"
           >
             <Phone className="w-3.5 h-3.5 text-sky-400" />
-            <span>WhatsApp</span>
+            <span>Masuk via WhatsApp</span>
           </button>
 
           <button
-            onClick={() => onOpenAuth('google')}
-            className="py-2.5 px-2 rounded-xl bg-slate-950/80 hover:bg-slate-900 border border-slate-700 text-xs font-bold text-white flex items-center justify-center gap-1.5 transition-all shadow-md cursor-pointer backdrop-blur-md"
+            onClick={onStart}
+            className="py-2.5 px-3 rounded-xl bg-slate-950/80 hover:bg-slate-900 border border-slate-700 text-xs font-bold text-slate-200 flex items-center justify-center gap-1.5 transition-all shadow-md cursor-pointer backdrop-blur-md"
           >
-            <svg className="w-3.5 h-3.5" viewBox="0 0 24 24">
-              <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" />
-              <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" />
-              <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z" />
-              <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z" />
-            </svg>
-            <span>Google</span>
-          </button>
-
-          <button
-            onClick={() => onOpenAuth('whatsapp')}
-            className="py-2.5 px-2 rounded-xl bg-slate-950/80 hover:bg-slate-900 border border-slate-700 text-xs font-bold text-white flex items-center justify-center gap-1.5 transition-all shadow-md cursor-pointer backdrop-blur-md"
-          >
-            <Mail className="w-3.5 h-3.5 text-sky-400" />
-            <span>Email</span>
+            <span>Jelajahi Sebagai Tamu</span>
+            <ArrowRight className="w-3.5 h-3.5 text-slate-400" />
           </button>
         </div>
 
@@ -175,6 +161,25 @@ export const SplashScreen: React.FC<SplashScreenProps> = ({
             <span>Gabung Mitra Kurir</span>
           </button>
         </div>
+
+        {/* Discreet Backend Access Link for Administrators */}
+        <div className="flex items-center justify-center gap-1.5 pt-1 text-[10px] text-slate-400/70">
+          <span>AWD Arjawinangun Delivery</span>
+          {onOpenBackendAdmin && (
+            <>
+              <span>•</span>
+              <button
+                onClick={onOpenBackendAdmin}
+                className="hover:text-sky-300 flex items-center gap-1 cursor-pointer transition-colors"
+                title="Akses Khusus Backend Server"
+              >
+                <Lock className="w-2.5 h-2.5" />
+                <span>Backend Admin</span>
+              </button>
+            </>
+          )}
+        </div>
+
       </footer>
     </div>
   );

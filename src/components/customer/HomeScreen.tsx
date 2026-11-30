@@ -20,7 +20,9 @@ import {
   ThumbsDown,
   ShieldCheck,
   HeartHandshake,
-  AlertOctagon
+  AlertOctagon,
+  Wrench,
+  ChevronRight
 } from 'lucide-react';
 import {
   UniversalAntarJemputIcon,
@@ -31,7 +33,8 @@ import {
   UniversalDonasiIcon,
   UniversalTolongIcon,
   UniversalJastipIcon,
-  UniversalUmkmIcon
+  UniversalUmkmIcon,
+  UniversalJasaWargaIcon
 } from '../common/UniversalServiceIcons';
 
 interface HomeScreenProps {
@@ -43,6 +46,7 @@ interface HomeScreenProps {
   onSelectMerchant: (merchant: Merchant) => void;
   onOpenService: (service: ServiceType) => void;
   onOpenOrderTracking: (order: Order) => void;
+  onNavigateTab?: (tab: 'home' | 'orders' | 'services' | 'profile') => void;
 }
 
 export const HomeScreen: React.FC<HomeScreenProps> = ({
@@ -53,7 +57,8 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
   activeOrder,
   onSelectMerchant,
   onOpenService,
-  onOpenOrderTracking
+  onOpenOrderTracking,
+  onNavigateTab
 }) => {
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedRadius, setSelectedRadius] = useState<number>(15);
@@ -65,83 +70,18 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
   const [selectedSort, setSelectedSort] = useState<'terlaris' | 'populer' | 'harga_asc' | 'harga_desc'>('terlaris');
   const [selectedPriceRange, setSelectedPriceRange] = useState<'all' | 'under15' | '15to30' | 'above30'>('all');
 
-  // Main Menus (Readable for all ages - Bold, High-Contrast)
-  // Names: ojek awd -> Antar Jemput, makanan -> Kuliner, kirim barang -> Paket Cepat
-  // Removed: event, bills, pulsa, ppob
-  // Added: Donasi (hanya disetujui admin), Tolong (bantuan segera)
+  // 10 Layanan Utama AWD Arjawinangun (Grid 5 Kolom Ringkas & Padat)
   const mainMenus = [
-    { 
-      id: 'ride' as ServiceType, 
-      name: 'Antar Jemput', 
-      icon: UniversalAntarJemputIcon, 
-      bg: 'bg-gradient-to-b from-sky-500 to-blue-700', 
-      badge: 'Ojek Motor',
-      desc: 'Antar Orang' 
-    },
-    { 
-      id: 'food' as ServiceType, 
-      name: 'Kuliner', 
-      icon: UniversalKulinerIcon, 
-      bg: 'bg-gradient-to-b from-amber-500 to-orange-600', 
-      badge: 'Diskon 20%',
-      desc: 'Makan & Jajanan' 
-    },
-    { 
-      id: 'delivery' as ServiceType, 
-      name: 'Paket Cepat', 
-      icon: UniversalPaketCepatIcon, 
-      bg: 'bg-gradient-to-b from-blue-600 to-indigo-700', 
-      badge: 'Instan',
-      desc: 'Kirim Barang' 
-    },
-    { 
-      id: 'grocery' as ServiceType, 
-      name: 'Sembako', 
-      icon: UniversalSembakoIcon, 
-      bg: 'bg-gradient-to-b from-emerald-500 to-green-700', 
-      badge: 'Pasar Arja',
-      desc: 'Bahan Pokok' 
-    },
-    { 
-      id: 'pharmacy' as ServiceType, 
-      name: 'Apotek', 
-      icon: UniversalApotekIcon, 
-      bg: 'bg-gradient-to-b from-rose-500 to-red-700', 
-      badge: '24 Jam',
-      desc: 'Obat & Resep' 
-    },
-    { 
-      id: 'donation' as ServiceType, 
-      name: 'Donasi', 
-      icon: UniversalDonasiIcon, 
-      bg: 'bg-gradient-to-b from-indigo-500 to-purple-700', 
-      badge: 'Resmi Admin',
-      desc: 'AWD Peduli' 
-    },
-    { 
-      id: 'emergency' as ServiceType, 
-      name: 'Tolong', 
-      icon: UniversalTolongIcon, 
-      bg: 'bg-gradient-to-b from-red-600 to-rose-800', 
-      badge: 'SOS Darurat',
-      desc: 'Bantuan Segera' 
-    },
-    { 
-      id: 'jastip' as ServiceType, 
-      name: 'Jasa Titip', 
-      icon: UniversalJastipIcon, 
-      bg: 'bg-gradient-to-b from-cyan-500 to-blue-700', 
-      badge: 'Pasar',
-      desc: 'Titip Belanja' 
-    },
-    { 
-      id: 'umkm' as ServiceType, 
-      name: 'UMKM Lokal', 
-      icon: UniversalUmkmIcon, 
-      bg: 'bg-gradient-to-b from-lime-500 to-emerald-700', 
-      badge: 'Cirebonan',
-      desc: 'Produk Warga' 
-    },
+    { id: 'ride' as ServiceType, name: 'Antar Jemput', icon: UniversalAntarJemputIcon },
+    { id: 'food' as ServiceType, name: 'Kuliner', icon: UniversalKulinerIcon },
+    { id: 'delivery' as ServiceType, name: 'Paket Cepat', icon: UniversalPaketCepatIcon },
+    { id: 'grocery' as ServiceType, name: 'Sembako', icon: UniversalSembakoIcon },
+    { id: 'pharmacy' as ServiceType, name: 'Apotek', icon: UniversalApotekIcon },
+    { id: 'donation' as ServiceType, name: 'Donasi', icon: UniversalDonasiIcon },
+    { id: 'emergency' as ServiceType, name: 'Tolong', icon: UniversalTolongIcon },
+    { id: 'jastip' as ServiceType, name: 'Jasa Titip', icon: UniversalJastipIcon },
+    { id: 'umkm' as ServiceType, name: 'UMKM', icon: UniversalUmkmIcon },
+    { id: 'services' as any, name: 'Jasa & Tukang', icon: UniversalJasaWargaIcon, isNavTab: true },
   ];
 
   // Store Types for Shopee Filter
@@ -221,25 +161,24 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
   const userCred = currentUser.credibilityScore || { plus: 148, minus: 0, totalScore: 148 };
 
   return (
-    <div className="space-y-3.5 pb-20">
+    <div className="space-y-2.5 pb-20">
       
-      {/* Top Location Bar & User Credibility Badge with Clear Sky and Clouds Background */}
-      {/* NO DIGITAL WALLET / MITRAPAY / AWD PAY (Pure direct payments) */}
+      {/* Top Location Bar & User Credibility Badge - Compact & Lightweight */}
       <div 
-        className="relative overflow-hidden text-white p-4 rounded-b-3xl shadow-lg -mx-4 -mt-4 mb-2 bg-cover bg-center"
+        className="relative overflow-hidden text-white p-3 rounded-b-2xl shadow-sm -mx-4 -mt-4 mb-1 bg-cover bg-center"
         style={{ backgroundImage: "url('/sky-bg.jpg')" }}
       >
         <div className="absolute inset-0 bg-gradient-to-r from-blue-950/90 via-blue-900/85 to-sky-700/80 pointer-events-none" />
 
-        <div className="relative z-10 flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <MapPin className="w-4 h-4 text-sky-300 shrink-0" />
-            <div>
-              <p className="text-[10px] text-sky-200 uppercase font-black tracking-wider drop-shadow-sm">Lokasi Antar</p>
+        <div className="relative z-10 flex items-center justify-between gap-2">
+          {/* Location Selector */}
+          <div className="flex items-center gap-1.5 min-w-0">
+            <MapPin className="w-3.5 h-3.5 text-sky-300 shrink-0" />
+            <div className="min-w-0">
               <select 
                 value={currentDistrict}
                 onChange={(e) => setCurrentDistrict(e.target.value)}
-                className="bg-transparent text-xs font-black text-white border-none focus:outline-none cursor-pointer pr-4 drop-shadow-sm"
+                className="bg-transparent text-xs font-black text-white border-none focus:outline-none cursor-pointer pr-3 drop-shadow-sm truncate"
               >
                 <option value="Jungjang, Arjawinangun" className="text-slate-900">Jungjang, Arjawinangun</option>
                 <option value="Kebonturi, Arjawinangun" className="text-slate-900">Kebonturi, Arjawinangun</option>
@@ -250,33 +189,30 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
             </div>
           </div>
 
-          {/* User Credibility Score Badge (+ / - Point Display) */}
-          <div className="flex items-center gap-1.5 bg-slate-950/50 backdrop-blur-md px-3 py-1.5 rounded-2xl border border-white/20 shadow-sm">
-            <Award className="w-4 h-4 text-amber-300 shrink-0" />
-            <div className="text-left">
-              <p className="text-[9px] text-sky-200 font-extrabold uppercase tracking-tight">Kredibilitas Anda</p>
-              <div className="flex items-center gap-1 text-xs font-black">
-                <span className="text-emerald-300">+{userCred.plus}</span>
-                <span className="text-rose-300">-{userCred.minus}</span>
-              </div>
-            </div>
+          {/* User Credibility Score Pill */}
+          <div className="flex items-center gap-1 bg-slate-950/60 backdrop-blur-md px-2.5 py-1 rounded-xl border border-white/20 shadow-xs shrink-0">
+            <Award className="w-3.5 h-3.5 text-amber-300 shrink-0" />
+            <span className="text-[10px] text-sky-200 font-bold hidden sm:inline">Skor:</span>
+            <span className="text-xs font-black text-emerald-300">+{userCred.plus}</span>
+            <span className="text-[10px] text-slate-300">/</span>
+            <span className="text-xs font-black text-rose-300">-{userCred.minus}</span>
           </div>
         </div>
 
-        {/* Global Search Bar */}
-        <div className="relative mt-3 z-10">
-          <Search className="w-4 h-4 text-slate-400 absolute left-3 top-3" />
+        {/* Compact Search Bar */}
+        <div className="relative mt-2 z-10">
+          <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-2.5" />
           <input
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Cari kuliner, jajanan, sembako, apotek di katalog..."
-            className="w-full pl-9 pr-4 py-2.5 bg-white text-slate-800 rounded-2xl text-xs font-medium placeholder-slate-400 shadow-inner focus:outline-none focus:ring-2 focus:ring-sky-400"
+            placeholder="Cari kuliner, jajanan, sembako, apotek..."
+            className="w-full pl-8 pr-7 py-1.5 bg-white text-slate-800 rounded-xl text-xs font-medium placeholder-slate-400 shadow-xs focus:outline-none focus:ring-2 focus:ring-sky-400"
           />
           {searchQuery && (
             <button 
               onClick={() => setSearchQuery('')}
-              className="absolute right-3 top-2.5 text-xs text-slate-400 hover:text-slate-600 font-bold"
+              className="absolute right-2.5 top-1.5 text-xs text-slate-400 hover:text-slate-600 font-bold"
             >
               ✕
             </button>
@@ -284,87 +220,75 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
         </div>
       </div>
 
-      {/* ============================================================== */}
-      {/* ⚠️ PERINGATAN AWAS FAKE ORDER PADA APLIKASI */}
-      {/* ============================================================== */}
-      <div className="p-3 bg-gradient-to-r from-rose-50 via-red-50 to-amber-50 border-2 border-rose-300 rounded-2xl shadow-xs flex items-start gap-2.5 text-xs text-rose-950">
-        <AlertTriangle className="w-5 h-5 text-rose-600 shrink-0 mt-0.5 animate-pulse" />
-        <div className="flex-1">
-          <div className="flex items-center justify-between">
-            <h4 className="font-black text-rose-900 uppercase tracking-tight text-[11px] sm:text-xs">
-              ⚠️ AWAS FAKE ORDER (PESANAN PALSU / FIKTIF)
-            </h4>
-            <span className="text-[9px] font-black bg-rose-600 text-white px-1.5 py-0.2 rounded uppercase">
-              Tindakan Tegas
-            </span>
-          </div>
-          <p className="text-[11px] text-rose-800 mt-0.5 leading-relaxed">
-            Pembayaran dilakukan <strong>langsung (Tunai COD / QRIS saat barang sampai)</strong>. Segala bentuk order fiktif akan langsung <strong>dikurangi poin kredibilitas (-30)</strong> dan NIK/No HP diblokir permanen serta diteruskan ke aparat desa Arjawinangun.
-          </p>
+      {/* Ringkas: Peringatan Awas Fake Order (1 Baris Rapi & Tegas) */}
+      <div className="px-3 py-1.5 bg-rose-50 border border-rose-200 rounded-xl flex items-center justify-between gap-2 text-xs text-rose-950 shadow-2xs">
+        <div className="flex items-center gap-1.5 min-w-0">
+          <AlertTriangle className="w-3.5 h-3.5 text-rose-600 shrink-0" />
+          <span className="font-extrabold text-[10px] text-rose-900 shrink-0 uppercase">Awas Fake Order:</span>
+          <span className="text-[11px] text-rose-800 truncate">Bayar langsung COD/QRIS saat tiba. Order fiktif dipotong -30 poin & diblokir.</span>
         </div>
+        <span className="text-[9px] font-black bg-rose-600 text-white px-1.5 py-0.5 rounded shrink-0 uppercase tracking-wide">
+          Aman
+        </span>
       </div>
 
-      {/* Active Order Floating Banner if any */}
+      {/* Active Order Floating Banner (hanya muncul saat ada pesanan aktif) */}
       {activeOrder && (
         <div 
           onClick={() => onOpenOrderTracking(activeOrder)}
-          className="p-3 bg-gradient-to-r from-blue-700 to-sky-700 rounded-2xl text-white shadow-lg cursor-pointer flex items-center justify-between gap-2.5 animate-in fade-in"
+          className="p-2.5 bg-gradient-to-r from-blue-700 to-sky-700 rounded-xl text-white shadow-sm cursor-pointer flex items-center justify-between gap-2 animate-in fade-in"
         >
-          <div className="flex items-center gap-2.5 min-w-0">
-            <div className="w-9 h-9 rounded-xl bg-white/20 flex items-center justify-center shrink-0">
-              <Bike className="w-5 h-5 text-sky-100" />
+          <div className="flex items-center gap-2 min-w-0">
+            <div className="w-7 h-7 rounded-lg bg-white/20 flex items-center justify-center shrink-0">
+              <Bike className="w-4 h-4 text-sky-100" />
             </div>
-            <div className="min-w-0">
-              <div className="flex items-center gap-1.5">
-                <span className="w-2 h-2 rounded-full bg-sky-300 animate-ping" />
-                <span className="text-[10px] font-extrabold uppercase tracking-wider text-sky-100">Pesanan Aktif (COD Langsung)</span>
-              </div>
-              <p className="text-xs font-bold truncate">{activeOrder.merchantName || 'Kurir AWD'}</p>
-              <p className="text-[10px] text-sky-100 truncate">
-                {activeOrder.courierName || 'Kang Asep'} • Kredibilitas Driver: <strong>+{activeOrder.courierCredibility?.plus || 395} / -{activeOrder.courierCredibility?.minus || 0}</strong>
-              </p>
+            <div className="min-w-0 text-xs">
+              <p className="font-bold truncate">{activeOrder.merchantName || 'Kurir AWD'}</p>
+              <p className="text-[10px] text-sky-100 truncate">Status: {activeOrder.status} • Driver: {activeOrder.courierName || 'Kang Asep'}</p>
             </div>
           </div>
           <button 
             type="button"
-            className="px-2.5 py-1.5 bg-white text-blue-900 font-bold text-xs rounded-xl shadow-xs shrink-0 whitespace-nowrap"
+            className="px-2 py-1 bg-white text-blue-900 font-black text-[10px] rounded-lg shadow-xs shrink-0 whitespace-nowrap"
           >
-            Lacak Driver
+            Lacak
           </button>
         </div>
       )}
 
-      {/* Promotional Banner Carousel */}
-      <div className="relative overflow-hidden rounded-2xl shadow-sm bg-slate-900 h-32 sm:h-36">
+      {/* Promotional Banner Carousel (Ringkas & Cepat Tampil) */}
+      <div className="relative overflow-hidden rounded-xl shadow-2xs bg-slate-900 h-24 sm:h-28">
         {banners.map((banner, idx) => (
           <div
             key={banner.id}
-            className={`absolute inset-0 transition-opacity duration-500 ${
+            className={`absolute inset-0 transition-opacity duration-300 ${
               idx === activeBannerIdx ? 'opacity-100 z-10' : 'opacity-0 z-0'
             }`}
           >
             <img 
               src={banner.imageUrl} 
               alt={banner.title} 
-              className="w-full h-full object-cover opacity-80"
+              loading="eager"
+              decoding="async"
+              className="w-full h-full object-cover opacity-85"
             />
-            <div className="absolute inset-0 bg-gradient-to-r from-blue-950/85 via-blue-950/50 to-transparent p-4 flex flex-col justify-end text-white">
-              <span className="px-2 py-0.5 rounded bg-blue-600 text-[10px] font-extrabold text-white self-start uppercase tracking-wider mb-1">
+            <div className="absolute inset-0 bg-gradient-to-r from-blue-950/90 via-blue-950/40 to-transparent p-3 flex flex-col justify-end text-white">
+              <span className="px-1.5 py-0.2 rounded bg-blue-600 text-[9px] font-black text-white self-start uppercase tracking-wider mb-0.5">
                 {banner.badge}
               </span>
-              <h3 className="text-sm font-black text-white">{banner.title}</h3>
-              <p className="text-[11px] text-slate-200">{banner.subtitle}</p>
+              <h3 className="text-xs sm:text-sm font-black text-white leading-tight">{banner.title}</h3>
+              <p className="text-[10px] sm:text-[11px] text-slate-200 line-clamp-1">{banner.subtitle}</p>
             </div>
           </div>
         ))}
         {/* Banner indicators */}
-        <div className="absolute bottom-2 right-3 z-20 flex gap-1.5">
+        <div className="absolute bottom-1.5 right-2 z-20 flex gap-1">
           {banners.map((_, i) => (
             <button
               key={i}
               onClick={() => setActiveBannerIdx(i)}
-              className={`w-2 h-2 rounded-full transition-all ${
-                i === activeBannerIdx ? 'w-5 bg-sky-400' : 'bg-white/50'
+              className={`w-1.5 h-1.5 rounded-full transition-all ${
+                i === activeBannerIdx ? 'w-3.5 bg-sky-400' : 'bg-white/50'
               }`}
               aria-label={`Banner ${i + 1}`}
             />
@@ -373,50 +297,39 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
       </div>
 
       {/* ============================================================== */}
-      {/* 9 UNIVERSAL SERVICE ICONS (READABLE FOR ALL AGES) */}
+      {/* 10 LAYANAN AWD ARJAWINANGUN (GRID 5x2 RINGKAS, PADAT & RAPI) */}
       {/* ============================================================== */}
-      <div className="bg-gradient-to-b from-sky-50/70 to-white p-3.5 rounded-3xl border border-sky-100/80 shadow-xs">
-        <div className="flex items-center justify-between mb-3 px-1">
-          <div className="flex items-center gap-1.5">
-            <span className="text-base">🛵</span>
-            <h3 className="font-black text-slate-900 text-sm tracking-tight">Layanan AWD Arjawinangun</h3>
-          </div>
-          <span className="text-[10px] font-extrabold text-blue-900 bg-sky-100 px-2 py-0.5 rounded-full border border-sky-200">
-            Jelas & Terbaca Semua Usia
-          </span>
-        </div>
-
-        {/* 9 Service Grid - Large, Bold, High Contrast */}
-        <div className="grid grid-cols-3 sm:grid-cols-5 gap-2 sm:gap-2.5">
+      <div className="bg-slate-50/80 p-2 sm:p-2.5 rounded-2xl border border-slate-200/80 shadow-2xs">
+        <div className="grid grid-cols-5 gap-1 sm:gap-2">
           {mainMenus.map((menu) => {
             const IconComponent = menu.icon;
             const isEmergency = menu.id === 'emergency';
             const isDonation = menu.id === 'donation';
+            const isServiceDir = menu.id === 'services';
+
             return (
               <button
                 key={menu.id}
-                onClick={() => onOpenService(menu.id)}
-                className={`flex flex-col items-center gap-1 p-2 rounded-2xl group cursor-pointer transition-all active:scale-95 hover:bg-white hover:shadow-md ${
-                  isEmergency ? 'ring-2 ring-red-400 bg-red-50/70' : isDonation ? 'ring-2 ring-indigo-400 bg-indigo-50/70' : 'bg-white/80'
-                }`}
+                onClick={() => {
+                  if (menu.isNavTab) {
+                    onNavigateTab?.('services');
+                  } else {
+                    onOpenService(menu.id as ServiceType);
+                  }
+                }}
+                className="flex flex-col items-center gap-1 p-1 rounded-xl group cursor-pointer transition-all active:scale-95 hover:bg-white"
               >
-                <div className={`relative w-13 h-13 rounded-2xl flex items-center justify-center shadow-md transition-transform group-hover:scale-105 ${menu.bg}`}>
-                  <div className="w-8 h-8 flex items-center justify-center text-white">
-                    <IconComponent />
-                  </div>
-                  {menu.badge && (
-                    <span className="absolute -top-1 -right-1 bg-slate-900 text-white text-[8px] font-black px-1.5 py-0.2 rounded-full shadow-xs border border-white">
-                      {menu.badge}
-                    </span>
-                  )}
+                <div className={`relative w-12 h-12 sm:w-13 sm:h-13 rounded-2xl flex items-center justify-center p-1 bg-white border border-slate-200/70 shadow-2xs transition-transform group-hover:scale-105 ${
+                  isEmergency ? 'ring-2 ring-red-400 bg-red-50/80' : 
+                  isDonation ? 'ring-2 ring-indigo-400 bg-indigo-50/80' : 
+                  isServiceDir ? 'ring-2 ring-blue-400 bg-blue-50/80' : ''
+                }`}>
+                  <IconComponent className="w-9 h-9 sm:w-10 sm:h-10" />
                 </div>
-                <span className={`text-xs font-black text-center leading-tight mt-0.5 line-clamp-1 ${
-                  isEmergency ? 'text-red-700' : isDonation ? 'text-indigo-800' : 'text-slate-900'
+                <span className={`text-[10px] sm:text-[11px] font-black text-center leading-tight line-clamp-1 ${
+                  isEmergency ? 'text-red-700' : isDonation ? 'text-indigo-800' : isServiceDir ? 'text-blue-700' : 'text-slate-800'
                 }`}>
                   {menu.name}
-                </span>
-                <span className="text-[9px] text-slate-500 font-bold line-clamp-1">
-                  {menu.desc}
                 </span>
               </button>
             );
@@ -425,25 +338,17 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
       </div>
 
       {/* ============================================================== */}
-      {/* SHOPEE-STYLE DENSE PRODUCT CATALOG & MULTI-CRITERIA SEARCH */}
+      {/* KATALOG WARUNG & PRODUK (DENSE, CEPAT & RINGKAS) */}
       {/* ============================================================== */}
-      <div className="space-y-3 pt-1">
-        <div className="flex flex-col gap-1">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-1.5">
-              <span className="text-rose-500 text-sm">🛍️</span>
-              <h3 className="font-black text-slate-900 text-sm tracking-tight">Katalog Kuliner & Sembako</h3>
-              <span className="text-[10px] font-bold text-rose-600 bg-rose-50 px-1.5 py-0.2 rounded border border-rose-200">
-                Gaya Shopee
-              </span>
-            </div>
-            <span className="text-xs text-slate-600 font-bold">
-              {filteredProducts.length} Produk
-            </span>
+      <div className="space-y-2 pt-1">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-1.5">
+            <span className="text-sm">🛍️</span>
+            <h3 className="font-black text-slate-900 text-xs sm:text-sm">Katalog Warung & Belanja</h3>
           </div>
-          <p className="text-[11px] text-slate-600">
-            Foto, nama, harga & skor kredibilitas warung langsung di Arjawinangun
-          </p>
+          <span className="text-[11px] text-slate-500 font-bold">
+            {filteredProducts.length} Produk
+          </span>
         </div>
 
         {/* Criteria Tabs 1: Jenis Toko & Kuliner */}
@@ -544,7 +449,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
           </div>
         ) : (
           <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2">
-            {filteredProducts.map((prod) => {
+            {filteredProducts.map((prod, pIdx) => {
               const merchant = merchants.find(m => m.id === prod.merchantId);
               const mCred = merchant?.credibilityScore || { plus: 300, minus: 0, totalScore: 300 };
               return (
@@ -558,6 +463,8 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                     <img 
                       src={prod.image} 
                       alt={prod.name} 
+                      loading={pIdx < 4 ? 'eager' : 'lazy'}
+                      decoding="async"
                       className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                     />
                     

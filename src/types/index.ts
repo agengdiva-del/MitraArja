@@ -32,7 +32,12 @@ export interface UserProfile {
   vehicleType?: string;
   vehiclePlate?: string;
   credibilityScore: CredibilityScore;
+  hasFaceId?: boolean;
+  faceVerifiedAt?: string;
+  faceBiometricToken?: string;
 }
+
+export type AuthInitialTab = 'facelogin' | 'whatsapp' | 'merchant' | 'courier' | 'register';
 
 export type ServiceType = 
   | 'ride'       // Antar Jemput
@@ -249,4 +254,36 @@ export interface EmergencyRequest {
   responderName?: string;
   responderPhone?: string;
   createdAt: string;
+}
+
+// Direktori Jasa & Keahlian Warga Lokal (By Wong Nangun)
+export type LocalServiceCategory = 
+  | 'pertukangan' 
+  | 'elektronik' 
+  | 'kebersihan' 
+  | 'otomotif' 
+  | 'personal' 
+  | 'jahit' 
+  | 'lainnya';
+
+export interface LocalServiceItem {
+  id: string;
+  name: string;
+  skillTitle: string; // Contoh: "Tukang Ledeng & Pompa Air", "Teknisi AC & Kulkas", "Tukang Cukur Panggilan"
+  category: LocalServiceCategory;
+  categoryLabel: string;
+  avatar: string;
+  phone: string;
+  whatsappNumber: string; // e.g. "6281234567890"
+  experienceYears: number;
+  district: string; // e.g. "Jungjang, Arjawinangun"
+  address: string;
+  priceEstimate: string; // e.g. "Mulai Rp 50.000 / panggil"
+  description: string;
+  tags: string[];
+  credibilityScore: CredibilityScore; // e.g. { plus: 420, minus: 0, totalScore: 420 }
+  rating: number;
+  reviewCount: number;
+  isAvailable: boolean;
+  isVerified: boolean;
 }

@@ -71,8 +71,8 @@ export const PackageDeliveryModal: React.FC<PackageDeliveryModalProps> = ({
       discount: 0,
       total: totalCost,
       status: 'pending',
-      paymentMethod: 'mitrapay',
-      paymentStatus: 'paid',
+      paymentMethod: 'cod',
+      paymentStatus: 'pending',
       courierEarned: Math.round(feeCalc.deliveryFee * 0.9),
       merchantEarned: 0,
       platformCommission: Math.round(feeCalc.deliveryFee * 0.1) + platformFee,
@@ -267,7 +267,7 @@ export const PackageDeliveryModal: React.FC<PackageDeliveryModalProps> = ({
               <span className="font-semibold text-slate-800">Rp {platformFee.toLocaleString('id-ID')}</span>
             </div>
             <div className="border-t border-slate-200 pt-1.5 flex justify-between items-center">
-              <span className="font-bold text-slate-900">Total Pembayaran (MitraPay)</span>
+              <span className="font-bold text-slate-900">Total Tarif (Bayar Tunai COD ke Kurir)</span>
               <span className="text-base font-black text-emerald-700">Rp {totalCost.toLocaleString('id-ID')}</span>
             </div>
           </div>

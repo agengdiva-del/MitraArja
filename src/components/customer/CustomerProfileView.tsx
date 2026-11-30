@@ -1,5 +1,5 @@
 import React from 'react';
-import { UserProfile, UserRole } from '../../types';
+import { UserProfile, UserRole, AuthInitialTab } from '../../types';
 import { 
   User, 
   MapPin, 
@@ -21,7 +21,8 @@ import {
   Banknote,
   QrCode,
   ThumbsUp,
-  ThumbsDown
+  ThumbsDown,
+  Scan
 } from 'lucide-react';
 
 interface CustomerProfileViewProps {
@@ -227,16 +228,21 @@ export const CustomerProfileView: React.FC<CustomerProfileViewProps> = ({
             </button>
 
             <button
-              onClick={() => onOpenAuth('admin')}
-              className="w-full p-3 bg-slate-900 border border-slate-800 hover:border-sky-500/50 rounded-2xl shadow-xs flex items-center justify-between transition-colors text-left cursor-pointer"
+              onClick={() => onOpenAuth('facelogin')}
+              className="w-full p-3 bg-gradient-to-r from-sky-950 to-blue-950 border border-sky-500/30 rounded-2xl shadow-xs flex items-center justify-between transition-colors text-left cursor-pointer"
             >
               <div className="flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded-xl bg-sky-500/20 text-sky-400 flex items-center justify-center">
-                  <Lock className="w-4 h-4" />
+                <div className="w-8 h-8 rounded-xl bg-sky-500/20 text-sky-300 flex items-center justify-center">
+                  <Scan className="w-4 h-4" />
                 </div>
                 <div>
-                  <p className="font-bold text-white text-xs">Login Khusus Admin Platform</p>
-                  <p className="text-[10px] text-sky-300">Persetujuan Donasi Warga, GMV & anti-fraud</p>
+                  <div className="flex items-center gap-1.5">
+                    <p className="font-bold text-white text-xs">Keamanan & Face ID Biometrik</p>
+                    <span className="text-[9px] bg-emerald-500/30 text-emerald-300 border border-emerald-400/30 px-1.5 py-0.2 rounded font-bold">
+                      Aktif
+                    </span>
+                  </div>
+                  <p className="text-[10px] text-sky-200">Enkripsi lokal • Bebas fake order & penipuan</p>
                 </div>
               </div>
               <ChevronRight className="w-4 h-4 text-sky-400" />

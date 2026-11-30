@@ -20,8 +20,11 @@ import {
   Award,
   ThumbsUp,
   ThumbsDown,
-  Layers
+  Layers,
+  Printer,
+  Receipt
 } from 'lucide-react';
+import { ThermalReceiptModal } from './ThermalReceiptModal';
 
 interface MerchantDashboardProps {
   currentUser: UserProfile;
@@ -61,6 +64,7 @@ export const MerchantDashboard: React.FC<MerchantDashboardProps> = ({
   const [newProdImage, setNewProdImage] = useState('https://images.unsplash.com/photo-1626082927389-6cd097cdc6ec?auto=format&fit=crop&w=500&q=80');
   const [compressedFileSize, setCompressedFileSize] = useState<string>('24 KB');
   const [isCompressing, setIsCompressing] = useState<boolean>(false);
+  const [selectedOrderForPrint, setSelectedOrderForPrint] = useState<Order | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   const currentMerchant = merchants.find(m => m.id === selectedMerchantId) || merchants[0];
@@ -375,26 +379,159 @@ export const MerchantDashboard: React.FC<MerchantDashboardProps> = ({
       {/* ORDERS TAB */}
       {activeTab === 'orders' && (
         <div className="space-y-3">
-          <h3 className="font-extrabold text-sm text-slate-900">Pesanan Masuk</h3>
+          <div className="flex items-center justify-between">
+            <div>
+              <h3 className="font-extrabold text-sm text-slate-900">Pesanan Masuk Toko</h3>
+              <p className="text-[11px] text-slate-500">Kelola pesanan pelanggan dan cetak struk kasir untuk dapur/kurir</p>
+            </div>
+            <span className="text-xs font-bold px-2.5 py-1 bg-blue-100 text-blue-800 rounded-full">
+              {merchantOrders.length} Pesanan
+            </span>
+          </div>
+
           {merchantOrders.length === 0 ? (
-            <div className="p-8 text-center bg-slate-50 rounded-2xl border border-slate-200 text-slate-500 text-xs">
-              Belum ada pesanan aktif
+            <div className="p-8 text-center bg-white rounded-2xl border border-slate-200 text-slate-500 text-xs space-y-2">
+              <ShoppingBag className="w-10 h-10 mx-auto text-slate-300 stroke-1" />
+              <p className="font-bold text-slate-700">Belum Ada Pesanan Masuk</p>
+              <p className="text-[11px] text-slate-400 max-w-sm mx-auto">
+                Pesanan yang masuk dari pelanggan Arjawinangun akan langsung muncul di sini dan dapat dicetak ke printer thermal 58mm/80mm.
+              </p>
             </div>
           ) : (
-            merchantOrders.map(ord => (
-              <div key={ord.id} className="p-3.5 bg-white border border-slate-200 rounded-2xl shadow-xs space-y-2">
-                <div className="flex items-center justify-between text-xs">
-                  <span className="font-bold text-slate-800">#{ord.orderNumber}</span>
-                  <span className="bg-blue-100 text-blue-900 font-extrabold px-2 py-0.5 rounded-md text-[10px]">
-                    {ord.status}
-                  </span>
+            merchantOrders.map(ord => {
+              const isPending = ord.status === 'pending';
+              const isAccepted = ord.status === 'merchant_accepted';
+              const isCourierAssigned = ord.status === 'courier_assigned';
+              const isOnDelivery = ord.status === 'picked_up' || ord.status === 'on_delivery';
+              const isDone = ord.status === 'completed' || ord.status === 'delivered';
+
+              return (
+                <div key={ord.id} className="p-4 bg-white border border-slate-200 rounded-2xl shadow-xs space-y-3">
+                  {/* Order Card Header */}
+                  <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2.5">
+                    <div>
+                      <span className="text-[11px] font-mono text-slate-400 font-bold block">
+                        #{ord.orderNumber}
+                      </span>
+                      <p className="text-xs font-bold text-slate-800">
+                        {ord.createdAt ? `Waktu: ${ord.createdAt}` : 'Hari Ini'}
+                      </p>
+                    </div>
+
+                    <div className="flex items-center gap-2">
+                      <span className={`text-[10px] font-extrabold px-2.5 py-1 rounded-full uppercase tracking-wider ${
+                        isPending ? 'bg-amber-100 text-amber-800 border border-amber-200 animate-pulse' :
+                        isAccepted ? 'bg-blue-100 text-blue-800 border border-blue-200' :
+                        isCourierAssigned ? 'bg-purple-100 text-purple-800 border border-purple-200' :
+                        isOnDelivery ? 'bg-sky-100 text-sky-800 border border-sky-200' :
+                        isDone ? 'bg-emerald-100 text-emerald-800 border border-emerald-200' :
+                        'bg-slate-100 text-slate-700'
+                      }`}>
+                        {isPending ? '⏳ Menunggu Konfirmasi' :
+                         isAccepted ? '🍳 Sedang Disiapkan Toko' :
+                         isCourierAssigned ? '🛵 Kurir Menuju Toko' :
+                         isOnDelivery ? '📦 Sedang Diantar' :
+                         isDone ? '✅ Selesai' : ord.status}
+                      </span>
+                    </div>
+                  </div>
+
+                  {/* Customer & Destination Info */}
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs bg-slate-50 p-3 rounded-xl border border-slate-100">
+                    <div>
+                      <span className="text-[10px] text-slate-400 uppercase font-bold">Pelanggan</span>
+                      <p className="font-extrabold text-slate-900">{ord.customerName}</p>
+                      <p className="text-[11px] text-slate-500 font-mono">{ord.customerPhone}</p>
+                    </div>
+                    <div>
+                      <span className="text-[10px] text-slate-400 uppercase font-bold">Tujuan Antar</span>
+                      <p className="font-medium text-slate-700 line-clamp-1">{ord.destinationAddress}</p>
+                      {ord.deliveryNotes && (
+                        <p className="text-[10px] text-amber-700 italic mt-0.5">Note: "{ord.deliveryNotes}"</p>
+                      )}
+                    </div>
+                  </div>
+
+                  {/* Order Items Table */}
+                  <div className="space-y-1.5">
+                    <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wide">Daftar Item Menu</span>
+                    <div className="divide-y divide-slate-100 border border-slate-100 rounded-xl overflow-hidden">
+                      {ord.items && ord.items.length > 0 ? (
+                        ord.items.map((it, idx) => (
+                          <div key={idx} className="p-2.5 flex items-start justify-between gap-2 text-xs bg-white">
+                            <div>
+                              <p className="font-bold text-slate-900">
+                                <span className="text-blue-600 font-black mr-1">{it.quantity}x</span>
+                                {it.product.name}
+                              </p>
+                              {it.notes && (
+                                <p className="text-[11px] text-amber-600 italic mt-0.5">Catatan: {it.notes}</p>
+                              )}
+                            </div>
+                            <span className="font-extrabold text-slate-800 shrink-0">
+                              Rp {(it.quantity * it.product.price).toLocaleString('id-ID')}
+                            </span>
+                          </div>
+                        ))
+                      ) : (
+                        <div className="p-2.5 text-xs text-slate-500">{ord.itemDescription || 'Pesanan Makanan'}</div>
+                      )}
+                    </div>
+                  </div>
+
+                  {/* Payment Info & Totals */}
+                  <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100 text-xs">
+                    <div>
+                      <span className="text-[10px] text-slate-400 uppercase font-bold block">Metode Pembayaran</span>
+                      <span className="font-extrabold text-slate-800 uppercase text-[11px]">
+                        {ord.paymentMethod === 'cod' ? '💵 COD (Bayar Tunai ke Kurir)' :
+                         ord.paymentMethod === 'qris' ? '📱 QRIS Toko Langsung' : '🏦 Transfer Bank Langsung'}
+                      </span>
+                    </div>
+
+                    <div className="text-right">
+                      <span className="text-[10px] text-slate-400 uppercase font-bold block">Pendapatan Bersih Toko</span>
+                      <span className="text-sm font-black text-emerald-700">
+                        Rp {ord.merchantEarned.toLocaleString('id-ID')}
+                      </span>
+                    </div>
+                  </div>
+
+                  {/* Actions: Thermal Print & Status Advancement */}
+                  <div className="flex flex-wrap items-center justify-end gap-2 pt-2 border-t border-slate-100">
+                    {/* Thermal Print Button */}
+                    <button
+                      onClick={() => setSelectedOrderForPrint(ord)}
+                      className="py-2 px-3.5 bg-slate-900 hover:bg-slate-800 active:scale-95 text-white rounded-xl text-xs font-bold flex items-center gap-2 shadow-xs transition-all cursor-pointer"
+                    >
+                      <Printer className="w-4 h-4 text-sky-400" />
+                      <span>Cetak Struk Thermal (58/80mm)</span>
+                    </button>
+
+                    {/* Order Workflow Buttons */}
+                    {isPending && (
+                      <button
+                        onClick={() => onUpdateOrderStatus(ord.id, 'merchant_accepted')}
+                        className="py-2 px-3.5 bg-blue-600 hover:bg-blue-700 active:scale-95 text-white rounded-xl text-xs font-bold flex items-center gap-1.5 shadow-xs transition-all cursor-pointer"
+                      >
+                        <Check className="w-4 h-4" />
+                        <span>Terima & Mulai Masak</span>
+                      </button>
+                    )}
+
+                    {isAccepted && (
+                      <button
+                        onClick={() => onUpdateOrderStatus(ord.id, 'courier_assigned')}
+                        className="py-2 px-3.5 bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white rounded-xl text-xs font-bold flex items-center gap-1.5 shadow-xs transition-all cursor-pointer"
+                      >
+                        <CheckCircle2 className="w-4 h-4" />
+                        <span>Makanan Siap (Panggil Kurir)</span>
+                      </button>
+                    )}
+                  </div>
                 </div>
-                <div className="text-xs text-slate-600">
-                  <p>Pemesan: <strong>{ord.customerName}</strong></p>
-                  <p className="text-emerald-700 font-extrabold">Total: Rp {ord.total.toLocaleString('id-ID')} (Pembayaran Langsung COD/QRIS)</p>
-                </div>
-              </div>
-            ))
+              );
+            })
           )}
         </div>
       )}
@@ -570,6 +707,14 @@ export const MerchantDashboard: React.FC<MerchantDashboardProps> = ({
           </div>
         </div>
       )}
+
+      {/* THERMAL PRINTER RECEIPT MODAL (58mm / 80mm & Bluetooth RawBT) */}
+      <ThermalReceiptModal
+        isOpen={!!selectedOrderForPrint}
+        order={selectedOrderForPrint}
+        merchant={currentMerchant}
+        onClose={() => setSelectedOrderForPrint(null)}
+      />
 
     </div>
   );
