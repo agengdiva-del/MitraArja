@@ -30,7 +30,15 @@ jobs:
       - name: Build web assets & sync Capacitor
         run: |
           npm run build
-          npx cap sync android
+          npm install --no-save --legacy-peer-deps @capacitor/cli @capacitor/android
+          if [ ! -f capacitor.config.json ] && [ ! -f capacitor.config.ts ]; then
+            npx cap init "MitraArja" "com.mitraarja.app" --web-dir dist
+          fi
+          if [ ! -d android ]; then
+            npx cap add android
+          else
+            npx cap sync android
+          fi
 
       - name: Build Debug APK
         working-directory: android
