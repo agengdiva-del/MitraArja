@@ -30,7 +30,7 @@ jobs:
       - name: Build web assets & sync Capacitor
         run: |
           npm run build
-          npm install --no-save --legacy-peer-deps @capacitor/cli @capacitor/android
+          npm install --no-save --legacy-peer-deps @capacitor/core @capacitor/cli @capacitor/android
           rm -f capacitor.config.ts
           if [ ! -f capacitor.config.json ]; then
             cat << 'EOF' > capacitor.config.json
