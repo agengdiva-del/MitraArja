@@ -30,7 +30,7 @@ export const ChatModal: React.FC<ChatModalProps> = ({
       id: 'msg_1',
       orderId: order.id,
       senderRole: 'system',
-      senderName: 'Sistem MitraArja',
+      senderName: 'Sistem AWD',
       text: 'Pesanan telah terkonfirmasi. Chat ini aktif selama proses pengantaran hingga 24 jam setelah pesanan selesai.',
       timestamp: '08:35',
       isRead: true

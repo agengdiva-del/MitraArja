@@ -44,12 +44,7 @@ export const PackageDeliveryModal: React.FC<PackageDeliveryModalProps> = ({
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (feeCalc.isOverweight) {
-      alert('Berat paket melebihi batas maksimal 20 KG. Harap gunakan ekspedisi kargo.');
-      return;
-    }
-    if (safetyCheck.isProhibited) {
-      alert(`Peringatan: Barang mengandung kata terlarang "${safetyCheck.keyword}". Sistem MitraArja menolak pengiriman.`);
+    if (feeCalc.isOverweight || safetyCheck.isProhibited) {
       return;
     }
 
@@ -222,7 +217,7 @@ export const PackageDeliveryModal: React.FC<PackageDeliveryModalProps> = ({
                 <p className="font-black text-sm">Barang Terlarang Terdeteksi!</p>
                 <p className="text-[11px] text-rose-800 mt-0.5">
                   Sistem menemukan kata kunci terlarang: <strong>"{safetyCheck.keyword}"</strong>.
-                  MitraArja melarang keras pengiriman narkoba, senjata, hewan langka, dan bahan peledak.
+                  AWD Arjawinangun melarang keras pengiriman narkoba, senjata, hewan langka, dan bahan peledak.
                 </p>
               </div>
             </div>

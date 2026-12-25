@@ -100,7 +100,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
             </div>
             <div>
               <h2 className="text-base font-extrabold tracking-tight">Super Admin Platform</h2>
-              <p className="text-[10px] text-emerald-300 font-mono">MITRAARJA HYPERLOCAL ARCHITECTURE</p>
+              <p className="text-[10px] text-emerald-300 font-mono">AWD ARJAWINANGUN · FIREBASE</p>
             </div>
           </div>
 
@@ -618,13 +618,13 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
       {activeTab === 'database' && (
         <div className="space-y-3 text-xs">
           <div className="p-3 bg-slate-900 text-slate-200 rounded-2xl space-y-1.5 font-mono text-[11px]">
-            <p className="font-bold text-emerald-400">Database Utama MitraArja (PostgreSQL / Supabase Ready):</p>
+            <p className="font-bold text-emerald-400">Database Utama AWD (Firebase Firestore):</p>
             <p className="text-slate-400 leading-relaxed">
-              users, addresses, merchants, merchant_branches, couriers, products, categories, orders, order_items, payments, wallets, wallet_transactions, withdrawals, reviews, coupons, promotions, referrals, notifications, chats, messages, banners, advertisements, service_fees, delivery_fees, routes, zones, cities, districts, villages, ppob_transactions, membership_subscriptions, audit_logs, reports, support_tickets.
+              users, users/&#123;uid&#125;/private/info, merchants, products, localServices, orders (6 tahap kurir), feedback (kotak saran), donations, emergencies.
             </p>
           </div>
           <p className="text-slate-500 text-[11px]">
-            Struktur relasi microservice multi-city dirancang untuk skalabilitas ribuan kurir dan merchant tanpa sentuhan manual operasional.
+            Berjalan langsung dari frontend melalui Firebase Client SDK dengan fallback otomatis ke penyimpanan lokal saat offline atau belum dikonfigurasi.
           </p>
         </div>
       )}

@@ -1,0 +1,314 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ===== Helper Functions =====
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isAdmin() {
+      return isSignedIn() && (
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid)) ||
+        (request.auth.token.email == 'agengdiva@gmail.com' && request.auth.token.email_verified == true)
+      );
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() > 0 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_-]+$');
+    }
+
+    function isValidNonEmptyString(val, maxLen) {
+      return val is string && val.size() > 0 && val.size() <= maxLen;
+    }
+
+    function isValidOptionalString(val, maxLen) {
+      return val == null || (val is string && val.size() <= maxLen);
+    }
+
+    function isOrderTerminal(status) {
+      return status == 'completed' || status == 'cancelled';
+    }
+
+    function isValidOrderStatus(status) {
+      return status in [
+        'pending',
+        'courier_assigned',
+        'merchant_accepted',
+        'picked_up',
+        'on_delivery',
+        'delivered',
+        'completed',
+        'cancelled'
+      ];
+    }
+
+    // ===== Default Deny =====
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // ===== Admin Allowlist =====
+    match /admins/{adminId} {
+      allow get: if isOwner(adminId) || isAdmin();
+      allow list: if isAdmin();
+      allow write: if false;
+    }
+
+    // ===== Users (Public Profile, NO PII) =====
+    match /users/{userId} {
+      allow get: if isSignedIn() && isValidId(userId);
+      allow list: if isAdmin() && request.query.limit != null && request.query.limit <= 50;
+
+      allow create: if isOwner(userId)
+        && isValidId(userId)
+        && request.resource.data.id == userId
+        && isValidNonEmptyString(request.resource.data.name, 120)
+        && request.resource.data.role in ['customer', 'merchant', 'courier']
+        && request.resource.data.status in ['active', 'pending']
+        && request.resource.data.points is number
+        && request.resource.data.points >= 0
+        && request.resource.data.points <= 1000
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.updatedAt == request.time;
+
+      allow update: if isOwner(userId)
+        && request.resource.data.id == resource.data.id
+        && request.resource.data.createdAt == resource.data.createdAt
+        && request.resource.data.role == resource.data.role
+        && request.resource.data.updatedAt == request.time
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name', 'avatar', 'district', 'merchantId', 'updatedAt'])
+        && (
+          request.resource.data.get('merchantId', null) == resource.data.get('merchantId', null)
+          || (
+            resource.data.get('merchantId', null) == null
+            && request.resource.data.get('merchantId', null) == 'store_' + userId
+          )
+        )
+        && isValidNonEmptyString(request.resource.data.name, 120)
+        || (isAdmin() && request.resource.data.updatedAt == request.time);
+
+      allow delete: if isOwner(userId) || isAdmin();
+
+      // ===== Isolated Private PII =====
+      match /private/{docId} {
+        allow read: if (isOwner(userId) || isAdmin()) && docId == 'info';
+        allow create, update: if (isOwner(userId) || isAdmin())
+          && docId == 'info'
+          && request.resource.data.updatedAt == request.time
+          && isValidOptionalString(request.resource.data.get('email', null), 160)
+          && isValidOptionalString(request.resource.data.get('phone', null), 30)
+          && isValidOptionalString(request.resource.data.get('address', null), 300)
+          && isValidOptionalString(request.resource.data.get('ktpNumber', null), 40);
+        allow delete: if (isOwner(userId) || isAdmin()) && docId == 'info';
+      }
+    }
+
+    // ===== Merchants (Public Directory, strictly 1 store per user) =====
+    match /merchants/{merchantId} {
+      allow get: if isValidId(merchantId);
+      allow list: if request.query.limit != null && request.query.limit <= 50;
+      allow create: if isSignedIn()
+        && isValidId(merchantId)
+        && merchantId == 'store_' + request.auth.uid
+        && request.resource.data.ownerId == request.auth.uid
+        && isValidNonEmptyString(request.resource.data.name, 150)
+        && request.resource.data.serviceType in ['food', 'grocery', 'pharmacy', 'umkm']
+        && request.resource.data.isOpen is bool;
+      allow update: if isAdmin() || (
+        isSignedIn()
+        && resource.data.ownerId == request.auth.uid
+        && request.resource.data.ownerId == resource.data.ownerId
+      );
+      allow delete: if isAdmin();
+    }
+
+    // ===== Products =====
+    match /products/{productId} {
+      allow get: if isValidId(productId);
+      allow list: if request.query.limit != null && request.query.limit <= 100;
+      allow create: if isSignedIn()
+        && isValidId(productId)
+        && request.resource.data.ownerId == request.auth.uid
+        && isValidNonEmptyString(request.resource.data.name, 150)
+        && isValidNonEmptyString(request.resource.data.merchantId, 128)
+        && request.resource.data.price is number
+        && request.resource.data.price >= 0
+        && request.resource.data.price <= 50000000
+        && request.resource.data.inStock is bool
+        && request.resource.data.get('clickCount', 0) == 0
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.updatedAt == request.time;
+      allow update: if isAdmin()
+        || (
+          request.resource.data.diff(resource.data).affectedKeys().hasOnly(['clickCount', 'updatedAt'])
+          && request.resource.data.clickCount == resource.data.get('clickCount', 0) + 1
+          && request.resource.data.updatedAt == request.time
+        )
+        || (
+          isSignedIn()
+          && resource.data.ownerId == request.auth.uid
+          && request.resource.data.ownerId == resource.data.ownerId
+          && request.resource.data.updatedAt == request.time
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name', 'price', 'inStock', 'description', 'updatedAt'])
+        );
+      allow delete: if isAdmin() || (isSignedIn() && resource.data.ownerId == request.auth.uid);
+    }
+
+    // ===== Local Services (Jasa & Tukang Warga) =====
+    match /localServices/{serviceId} {
+      allow get: if isValidId(serviceId);
+      allow list: if request.query.limit != null && request.query.limit <= 60;
+      allow create: if isSignedIn()
+        && isValidId(serviceId)
+        && request.resource.data.ownerId == request.auth.uid
+        && isValidNonEmptyString(request.resource.data.name, 120)
+        && isValidNonEmptyString(request.resource.data.skillTitle, 160)
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.updatedAt == request.time;
+      allow update: if isAdmin() || (
+        isSignedIn()
+        && resource.data.ownerId == request.auth.uid
+        && request.resource.data.ownerId == resource.data.ownerId
+        && request.resource.data.updatedAt == request.time
+      );
+      allow delete: if isAdmin() || (isSignedIn() && resource.data.ownerId == request.auth.uid);
+    }
+
+    // ===== Orders (6-Stage Courier Workflow) =====
+    match /orders/{orderId} {
+      allow get: if isSignedIn() && (
+        isAdmin()
+        || resource.data.customerId == request.auth.uid
+        || resource.data.get('courierId', null) == request.auth.uid
+      );
+
+      allow list: if isSignedIn()
+        && request.query.limit != null
+        && request.query.limit <= 50
+        && (
+          isAdmin()
+          || resource.data.customerId == request.auth.uid
+          || resource.data.get('courierId', null) == request.auth.uid
+        );
+
+      allow create: if isSignedIn()
+        && isValidId(orderId)
+        && request.resource.data.customerId == request.auth.uid
+        && request.resource.data.status == 'pending'
+        && request.resource.data.paymentMethod in ['cod', 'qris', 'bank_transfer']
+        && request.resource.data.total is number
+        && request.resource.data.total >= 0
+        && request.resource.data.total <= 100000000
+        && request.resource.data.progressPercent is number
+        && request.resource.data.progressPercent >= 0
+        && request.resource.data.progressPercent <= 100
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.updatedAt == request.time;
+
+      allow update: if isSignedIn()
+        && !isOrderTerminal(resource.data.status)
+        && request.resource.data.customerId == resource.data.customerId
+        && request.resource.data.createdAt == resource.data.createdAt
+        && request.resource.data.updatedAt == request.time
+        && isValidOrderStatus(request.resource.data.status)
+        && (
+          isAdmin()
+          || (
+            (resource.data.customerId == request.auth.uid || resource.data.get('courierId', null) == request.auth.uid)
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+              'status',
+              'progressPercent',
+              'paymentStatus',
+              'pointsAwarded',
+              'courierId',
+              'courierName',
+              'courierPhone',
+              'courierVehicle',
+              'courierPhoto',
+              'updatedAt'
+            ])
+          )
+        );
+
+      allow delete: if isAdmin();
+    }
+
+    // ===== Feedback / Kotak Saran =====
+    match /feedback/{feedbackId} {
+      allow get: if isSignedIn() && (isAdmin() || resource.data.userId == request.auth.uid);
+      allow list: if isSignedIn()
+        && request.query.limit != null
+        && request.query.limit <= 30
+        && (isAdmin() || resource.data.userId == request.auth.uid);
+
+      allow create: if isSignedIn()
+        && isValidId(feedbackId)
+        && request.resource.data.userId == request.auth.uid
+        && request.resource.data.category in ['saran', 'keluhan', 'apresiasi', 'fitur']
+        && isValidNonEmptyString(request.resource.data.message, 1500)
+        && request.resource.data.rating is number
+        && request.resource.data.rating >= 1
+        && request.resource.data.rating <= 5
+        && request.resource.data.status == 'open'
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.updatedAt == request.time;
+
+      allow update: if isAdmin() && request.resource.data.updatedAt == request.time;
+      allow delete: if isAdmin() || (isSignedIn() && resource.data.userId == request.auth.uid);
+    }
+
+    // ===== Donations (AWD Peduli) =====
+    match /donations/{donationId} {
+      allow get: if isValidId(donationId) && (
+        resource.data.status == 'approved'
+        || isAdmin()
+        || (isSignedIn() && resource.data.get('organizerId', null) == request.auth.uid)
+      );
+      allow list: if request.query.limit != null
+        && request.query.limit <= 30
+        && (
+          resource.data.status == 'approved'
+          || isAdmin()
+          || (isSignedIn() && resource.data.get('organizerId', null) == request.auth.uid)
+        );
+
+      allow create: if isSignedIn()
+        && isValidId(donationId)
+        && request.resource.data.organizerId == request.auth.uid
+        && request.resource.data.status == 'pending_approval'
+        && request.resource.data.collectedAmount == 0
+        && request.resource.data.donorCount == 0
+        && request.resource.data.targetAmount is number
+        && request.resource.data.targetAmount > 0
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.updatedAt == request.time;
+
+      allow update: if isAdmin() && request.resource.data.updatedAt == request.time;
+      allow delete: if isAdmin();
+    }
+
+    // ===== Emergencies (SOS) =====
+    match /emergencies/{emergencyId} {
+      allow get: if isSignedIn() && (isAdmin() || resource.data.userId == request.auth.uid);
+      allow list: if isSignedIn() && isAdmin() && request.query.limit != null && request.query.limit <= 50;
+
+      allow create: if isSignedIn()
+        && isValidId(emergencyId)
+        && request.resource.data.userId == request.auth.uid
+        && isValidNonEmptyString(request.resource.data.title, 200)
+        && request.resource.data.status == 'searching'
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.updatedAt == request.time;
+
+      allow update: if (isAdmin() || (isSignedIn() && resource.data.userId == request.auth.uid))
+        && request.resource.data.updatedAt == request.time;
+      allow delete: if isAdmin() || (isSignedIn() && resource.data.userId == request.auth.uid);
+    }
+  }
+}

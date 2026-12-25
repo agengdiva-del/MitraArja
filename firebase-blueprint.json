@@ -1,0 +1,202 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "Public user profile for AWD Arjawinangun Delivery (no PII).",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "avatar": { "type": "string" },
+        "role": { "type": "string", "enum": ["customer", "merchant", "courier"] },
+        "status": { "type": "string", "enum": ["active", "pending", "suspended"] },
+        "points": { "type": "number" },
+        "referralCode": { "type": "string" },
+        "district": { "type": "string" },
+        "credibilityScore": { "type": "object" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "name", "role", "status", "points", "createdAt", "updatedAt"]
+    },
+    "UserPrivateInfo": {
+      "title": "UserPrivateInfo",
+      "description": "Private PII isolated under users/{userId}/private/info.",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string" },
+        "phone": { "type": "string" },
+        "address": { "type": "string" },
+        "ktpNumber": { "type": "string" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["updatedAt"]
+    },
+    "Merchant": {
+      "title": "Merchant",
+      "description": "Local store / UMKM registered in Arjawinangun.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "category": { "type": "string" },
+        "serviceType": { "type": "string", "enum": ["food", "grocery", "pharmacy", "umkm"] },
+        "isOpen": { "type": "boolean" },
+        "ownerId": { "type": "string" }
+      },
+      "required": ["id", "name", "serviceType", "isOpen"]
+    },
+    "Product": {
+      "title": "Product",
+      "description": "Product item sold by a merchant.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "merchantId": { "type": "string" },
+        "ownerId": { "type": "string" },
+        "name": { "type": "string" },
+        "price": { "type": "number" },
+        "inStock": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "merchantId", "ownerId", "name", "price", "inStock"]
+    },
+    "LocalService": {
+      "title": "LocalService",
+      "description": "Local worker / service provider in Arjawinangun.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "ownerId": { "type": "string" },
+        "name": { "type": "string" },
+        "skillTitle": { "type": "string" },
+        "category": { "type": "string" },
+        "district": { "type": "string" },
+        "isAvailable": { "type": "boolean" }
+      },
+      "required": ["id", "ownerId", "name", "skillTitle", "category"]
+    },
+    "Order": {
+      "title": "Order",
+      "description": "Delivery order with 6-stage courier workflow and COD/QRIS/Transfer payment tracking.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "orderNumber": { "type": "string" },
+        "customerId": { "type": "string" },
+        "courierId": { "type": "string" },
+        "serviceType": { "type": "string" },
+        "status": {
+          "type": "string",
+          "enum": [
+            "pending",
+            "courier_assigned",
+            "merchant_accepted",
+            "picked_up",
+            "on_delivery",
+            "delivered",
+            "completed",
+            "cancelled"
+          ]
+        },
+        "paymentMethod": { "type": "string", "enum": ["cod", "qris", "bank_transfer"] },
+        "paymentStatus": { "type": "string", "enum": ["pending", "paid"] },
+        "total": { "type": "number" },
+        "progressPercent": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "orderNumber", "customerId", "status", "paymentMethod", "total", "createdAt", "updatedAt"]
+    },
+    "Feedback": {
+      "title": "Feedback",
+      "description": "Kotak saran submitted by users.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "userId": { "type": "string" },
+        "userName": { "type": "string" },
+        "category": { "type": "string", "enum": ["saran", "keluhan", "apresiasi", "fitur"] },
+        "message": { "type": "string" },
+        "rating": { "type": "number" },
+        "status": { "type": "string", "enum": ["open", "reviewed"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "userId", "category", "message", "rating", "status", "createdAt", "updatedAt"]
+    },
+    "Donation": {
+      "title": "Donation",
+      "description": "Community donation campaign requiring admin approval.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "organizerId": { "type": "string" },
+        "title": { "type": "string" },
+        "status": { "type": "string", "enum": ["pending_approval", "approved", "rejected", "completed"] },
+        "targetAmount": { "type": "number" },
+        "collectedAmount": { "type": "number" }
+      },
+      "required": ["id", "title", "status", "targetAmount"]
+    },
+    "Emergency": {
+      "title": "Emergency",
+      "description": "Urgent SOS help request from local residents.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "userId": { "type": "string" },
+        "title": { "type": "string" },
+        "category": { "type": "string" },
+        "status": { "type": "string", "enum": ["searching", "responded", "resolved", "cancelled"] }
+      },
+      "required": ["id", "userId", "title", "category", "status"]
+    }
+  },
+  "auth": {
+    "providers": ["google.com"]
+  },
+  "firestore": {
+    "/admins/{adminId}": {
+      "schema": { "type": "object" },
+      "description": "Admin role allowlist managed from Firebase Console."
+    },
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/User" },
+      "description": "Public user profiles without PII."
+    },
+    "/users/{userId}/private/info": {
+      "schema": { "$ref": "#/entities/UserPrivateInfo" },
+      "description": "Private user PII readable/writable only by owner or admin."
+    },
+    "/merchants/{merchantId}": {
+      "schema": { "$ref": "#/entities/Merchant" },
+      "description": "Public storefront directory."
+    },
+    "/products/{productId}": {
+      "schema": { "$ref": "#/entities/Product" },
+      "description": "Product catalog."
+    },
+    "/localServices/{serviceId}": {
+      "schema": { "$ref": "#/entities/LocalService" },
+      "description": "Directory of local workers and services."
+    },
+    "/orders/{orderId}": {
+      "schema": { "$ref": "#/entities/Order" },
+      "description": "Orders following 6-stage courier progression."
+    },
+    "/feedback/{feedbackId}": {
+      "schema": { "$ref": "#/entities/Feedback" },
+      "description": "Kotak saran feedback submissions."
+    },
+    "/donations/{donationId}": {
+      "schema": { "$ref": "#/entities/Donation" },
+      "description": "Community donation campaigns."
+    },
+    "/emergencies/{emergencyId}": {
+      "schema": { "$ref": "#/entities/Emergency" },
+      "description": "SOS emergency requests."
+    }
+  }
+}

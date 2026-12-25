@@ -1,16 +1,5 @@
-import React from 'react';
-import { 
-  ArrowRight, 
-  MapPin, 
-  ShieldCheck, 
-  Store, 
-  Bike, 
-  Sparkles,
-  Phone,
-  Scan,
-  Lock,
-  CheckCircle2
-} from 'lucide-react';
+import React, { useState } from 'react';
+import { ArrowRight, MapPin, Store, Bike, Lock } from 'lucide-react';
 import { DriverLogo } from './DriverLogo';
 import { AuthInitialTab } from '../../types';
 
@@ -18,168 +7,129 @@ interface SplashScreenProps {
   onStart: () => void;
   onOpenAuth: (defaultTab?: AuthInitialTab) => void;
   onOpenBackendAdmin?: () => void;
+  onGoogleLogin?: () => Promise<boolean>;
 }
 
-export const SplashScreen: React.FC<SplashScreenProps> = ({ 
-  onStart, 
+export const SplashScreen: React.FC<SplashScreenProps> = ({
+  onStart,
   onOpenAuth,
-  onOpenBackendAdmin
+  onOpenBackendAdmin,
+  onGoogleLogin,
 }) => {
+  const [isSigningIn, setIsSigningIn] = useState(false);
+
+  const handlePrimaryGoogle = async () => {
+    if (!onGoogleLogin) {
+      onOpenAuth('google');
+      return;
+    }
+    setIsSigningIn(true);
+    const ok = await onGoogleLogin();
+    setIsSigningIn(false);
+    if (!ok) {
+      onOpenAuth('google');
+    }
+  };
+
   return (
-    <div 
-      className="relative min-h-screen w-full flex flex-col justify-between text-white p-5 sm:p-8 overflow-hidden select-none bg-cover bg-center bg-no-repeat"
-      style={{ backgroundImage: "url('/sky-bg.jpg')" }}
-    >
-      {/* Sky overlay with vibrant blue gradients (Langit Cerah & Gradasi Biru) */}
-      <div className="absolute inset-0 bg-gradient-to-b from-sky-600/40 via-blue-900/75 to-slate-950/92 pointer-events-none" />
-      
-      {/* Background Soft Glows */}
-      <div className="absolute top-1/4 left-1/2 -translate-x-1/2 w-96 h-96 bg-sky-400/25 rounded-full blur-3xl pointer-events-none" />
-      <div className="absolute bottom-10 right-0 w-80 h-80 bg-blue-500/20 rounded-full blur-3xl pointer-events-none" />
+    <div className="relative min-h-screen w-full flex flex-col justify-between text-white p-6 sm:p-8 overflow-hidden select-none bg-sky-500 bg-[url('/sky-bg.jpg')] bg-cover bg-center">
+      {/* Light sky scrim keeping blue sky and white clouds vivid while securing readable foreground text */}
+      <div className="absolute inset-0 bg-gradient-to-b from-sky-700/20 via-sky-900/25 to-blue-950/80 pointer-events-none" />
 
-      {/* Top Header Bar */}
-      <header className="relative z-10 flex items-center justify-between w-full max-w-xl mx-auto">
-        <div className="flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-slate-900/60 backdrop-blur-md border border-white/20 text-xs font-semibold text-sky-200 shadow-sm">
-          <MapPin className="w-3.5 h-3.5 text-sky-400" />
-          <span>Arjawinangun & Cirebon Barat</span>
+      {/* Top minimal location line */}
+      <header className="relative z-10 flex items-center justify-between w-full max-w-md mx-auto pt-1">
+        <div className="flex items-center gap-1.5 text-xs font-bold text-white drop-shadow-[0_1px_3px_rgba(7,19,38,0.65)]">
+          <MapPin className="w-3.5 h-3.5 text-sky-100" />
+          <span>Arjawinangun · Cirebon</span>
         </div>
-
-        {/* Security Face ID Status Pill (Replaces public admin button) */}
-        <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-950/70 backdrop-blur-md border border-emerald-400/40 text-xs font-bold text-emerald-300 shadow-sm">
-          <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
-          <span>Face ID Protected</span>
-        </div>
+        <span className="text-[11px] font-bold tracking-wider text-white/95 uppercase drop-shadow-[0_1px_3px_rgba(7,19,38,0.65)]">
+          Dekene Wong Dewek
+        </span>
       </header>
 
-      {/* Main Center Hero & Arjawinangun Delivery Driver Logo */}
-      <main className="relative z-10 flex flex-col items-center text-center my-auto py-5 max-w-md mx-auto w-full">
-        
-        {/* DRIVER LOGO EMBLEM (AWD ARJAWINANGUN DELIVERY BY WONG NANGUN) */}
-        <div className="mb-3 transform hover:scale-105 transition-transform duration-300 drop-shadow-2xl">
-          <DriverLogo size="lg" showBadge={false} />
+      {/* Center hero with user's AWD emblem */}
+      <main className="relative z-10 flex flex-col items-center text-center my-auto py-6 max-w-md mx-auto w-full">
+        <div className="mb-4">
+          <DriverLogo size="xl" showBadge={false} />
         </div>
 
-        {/* Branding Typography */}
-        <div className="flex flex-col items-center">
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-950/85 border border-sky-400/50 text-[10px] sm:text-[11px] font-black uppercase tracking-[0.22em] text-sky-200 shadow-lg mb-1.5 backdrop-blur-md">
-            <span className="w-1.5 h-1.5 rounded-full bg-sky-400 animate-pulse" />
-            AWD • BY WONG NANGUN
-          </div>
+        <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-white uppercase leading-tight drop-shadow-[0_2px_10px_rgba(7,19,38,0.75)]">
+          Arjawinangun <span className="text-sky-200">Delivery</span>
+        </h1>
 
-          <h1 className="text-2xl sm:text-4xl font-black tracking-tight text-white uppercase leading-none drop-shadow-lg">
-            ARJAWINANGUN <span className="text-transparent bg-clip-text bg-gradient-to-r from-sky-400 via-cyan-300 to-blue-300">DELIVERY</span>
-          </h1>
+        <p className="text-sm sm:text-base text-white font-semibold mt-2 max-w-xs leading-relaxed drop-shadow-[0_2px_6px_rgba(7,19,38,0.7)]">
+          Pesan kuliner, sembako, apotek, kirim paket, dan jasa warga dalam satu aplikasi lokal.
+        </p>
 
-          <p className="text-xs sm:text-sm font-bold tracking-widest text-sky-100 drop-shadow-md mt-1.5 uppercase">
-            Dekene Wong Dewek • Cepat & Terpercaya
-          </p>
-        </div>
-
-        {/* Hero Tagline */}
-        <div className="mt-4 space-y-1">
-          <p className="text-sm sm:text-base font-extrabold text-white drop-shadow-md">
-            Pesan Apa Saja di Arjawinangun
-          </p>
-          <p className="text-xs text-sky-200/90 font-medium flex items-center justify-center gap-2 drop-shadow-sm">
-            <span>Kuliner</span>
-            <span>•</span>
-            <span>Pasar</span>
-            <span>•</span>
-            <span>Apotek</span>
-            <span>•</span>
-            <span>Kirim Paket</span>
-            <span>•</span>
-            <span>Jasa</span>
-          </p>
-        </div>
-
-        {/* Value Propositions (Modern, fast, secure) */}
-        <div className="grid grid-cols-3 gap-2 w-full mt-5 text-left">
-          <div className="p-2.5 sm:p-3 rounded-2xl bg-slate-900/60 border border-white/20 backdrop-blur-md shadow-md">
-            <span className="text-xs font-black text-sky-400 block mb-0.5">10 Layanan</span>
-            <span className="text-[10px] sm:text-[11px] text-slate-200 leading-tight block">Kuliner, Pasar, Jasa & Paket</span>
-          </div>
-          <div className="p-2.5 sm:p-3 rounded-2xl bg-slate-900/60 border border-white/20 backdrop-blur-md shadow-md">
-            <span className="text-xs font-black text-cyan-300 block mb-0.5">Tarif Murah</span>
-            <span className="text-[10px] sm:text-[11px] text-slate-200 leading-tight block">Mulai 8 Ribu flat 2 KM</span>
-          </div>
-          <div className="p-2.5 sm:p-3 rounded-2xl bg-slate-900/60 border border-white/20 backdrop-blur-md shadow-md">
-            <span className="text-xs font-black text-emerald-300 block mb-0.5">Face ID Aman</span>
-            <span className="text-[10px] sm:text-[11px] text-slate-200 leading-tight block">Bebas Fake Order & Penipuan</span>
-          </div>
-        </div>
+        <p className="text-xs font-semibold text-sky-100 tracking-wide mt-3 drop-shadow-[0_1px_4px_rgba(7,19,38,0.75)]">
+          Kurir 6 Tahap · COD &amp; QRIS · Poin Reward
+        </p>
       </main>
 
-      {/* Streamlined Entrance Section */}
-      <footer className="relative z-10 w-full max-w-md mx-auto space-y-2.5 pb-2">
-        
-        {/* PRIMARY CTA: Face Login Biometrik */}
+      {/* Clean streamlined CTA footer */}
+      <footer className="relative z-10 w-full max-w-md mx-auto space-y-3 pb-2">
         <button
-          onClick={() => onOpenAuth('facelogin')}
-          className="w-full py-3.5 px-6 bg-gradient-to-r from-blue-600 via-sky-500 to-blue-600 hover:from-blue-500 hover:to-sky-400 text-white font-black text-sm sm:text-base rounded-2xl shadow-xl shadow-blue-950/60 active:scale-[0.98] transition-all flex items-center justify-center gap-2.5 cursor-pointer border border-sky-300/40 group"
+          type="button"
+          onClick={handlePrimaryGoogle}
+          disabled={isSigningIn}
+          className="w-full min-h-[48px] py-3.5 px-6 bg-white hover:bg-sky-50 text-blue-950 font-extrabold text-sm sm:text-base rounded-2xl shadow-xl active:scale-[0.98] transition-all flex items-center justify-center gap-2.5 cursor-pointer disabled:opacity-70"
         >
-          <Scan className="w-5 h-5 text-sky-200 group-hover:scale-110 transition-transform" />
-          <span>Masuk Cepat Face Login (Wajah)</span>
+          <span>{isSigningIn ? 'Menghubungkan Akun...' : 'Masuk dengan Google'}</span>
+          <ArrowRight className="w-4 h-4 text-sky-700" />
         </button>
 
-        {/* Secondary Actions: WhatsApp Login & Guest Browse */}
-        <div className="grid grid-cols-2 gap-2">
+        <div className="grid grid-cols-2 gap-2.5">
           <button
-            onClick={() => onOpenAuth('whatsapp')}
-            className="py-2.5 px-3 rounded-xl bg-slate-950/80 hover:bg-slate-900 border border-sky-400/30 text-xs font-bold text-white flex items-center justify-center gap-1.5 transition-all shadow-md cursor-pointer backdrop-blur-md"
+            type="button"
+            onClick={() => onOpenAuth('register')}
+            className="min-h-[44px] py-2.5 px-3 rounded-xl bg-blue-950/60 hover:bg-blue-950/80 border border-white/30 text-xs font-bold text-white flex items-center justify-center transition-all cursor-pointer backdrop-blur-md"
           >
-            <Phone className="w-3.5 h-3.5 text-sky-400" />
-            <span>Masuk via WhatsApp</span>
+            Daftar Akun Baru
           </button>
 
           <button
+            type="button"
             onClick={onStart}
-            className="py-2.5 px-3 rounded-xl bg-slate-950/80 hover:bg-slate-900 border border-slate-700 text-xs font-bold text-slate-200 flex items-center justify-center gap-1.5 transition-all shadow-md cursor-pointer backdrop-blur-md"
+            className="min-h-[44px] py-2.5 px-3 rounded-xl bg-blue-950/60 hover:bg-blue-950/80 border border-white/30 text-xs font-bold text-white flex items-center justify-center gap-1.5 transition-all cursor-pointer backdrop-blur-md"
           >
-            <span>Jelajahi Sebagai Tamu</span>
-            <ArrowRight className="w-3.5 h-3.5 text-slate-400" />
+            <span>Jelajahi Dulu</span>
+            <ArrowRight className="w-3.5 h-3.5 text-sky-200" />
           </button>
         </div>
 
-        {/* Partner Portals: Merchant & Kurir */}
-        <div className="flex items-center justify-between pt-1 px-1 text-xs">
+        <div className="flex items-center justify-center gap-4 pt-2 text-xs text-white/95 drop-shadow-[0_1px_3px_rgba(7,19,38,0.6)]">
           <button
+            type="button"
             onClick={() => onOpenAuth('merchant')}
-            className="flex items-center gap-1 text-sky-300 hover:text-sky-200 transition-colors cursor-pointer drop-shadow-sm font-semibold"
+            className="flex items-center gap-1.5 hover:text-sky-200 transition-colors cursor-pointer font-semibold"
           >
-            <Store className="w-3.5 h-3.5 text-sky-400" />
-            <span>Daftar Merchant UMKM</span>
+            <Store className="w-3.5 h-3.5 text-sky-200" />
+            <span>Mitra Toko</span>
           </button>
-
-          <span className="text-sky-200/40">•</span>
-
+          <span className="text-white/50">·</span>
           <button
+            type="button"
             onClick={() => onOpenAuth('courier')}
-            className="flex items-center gap-1 text-cyan-300 hover:text-cyan-200 transition-colors cursor-pointer drop-shadow-sm font-semibold"
+            className="flex items-center gap-1.5 hover:text-sky-200 transition-colors cursor-pointer font-semibold"
           >
-            <Bike className="w-3.5 h-3.5 text-cyan-400" />
-            <span>Gabung Mitra Kurir</span>
+            <Bike className="w-3.5 h-3.5 text-sky-200" />
+            <span>Mitra Kurir</span>
           </button>
-        </div>
-
-        {/* Discreet Backend Access Link for Administrators */}
-        <div className="flex items-center justify-center gap-1.5 pt-1 text-[10px] text-slate-400/70">
-          <span>AWD Arjawinangun Delivery</span>
           {onOpenBackendAdmin && (
             <>
-              <span>•</span>
+              <span className="text-white/50">·</span>
               <button
+                type="button"
                 onClick={onOpenBackendAdmin}
-                className="hover:text-sky-300 flex items-center gap-1 cursor-pointer transition-colors"
-                title="Akses Khusus Backend Server"
+                className="flex items-center gap-1 text-white/85 hover:text-white transition-colors cursor-pointer font-medium"
+                title="Akses Khusus Backend"
               >
-                <Lock className="w-2.5 h-2.5" />
-                <span>Backend Admin</span>
+                <Lock className="w-3 h-3" />
+                <span>Admin</span>
               </button>
             </>
           )}
         </div>
-
       </footer>
     </div>
   );

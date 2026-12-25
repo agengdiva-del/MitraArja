@@ -31,15 +31,13 @@ export interface UserProfile {
   simPhoto?: string;
   vehicleType?: string;
   vehiclePlate?: string;
+  merchantId?: string;
   credibilityScore: CredibilityScore;
-  hasFaceId?: boolean;
-  faceVerifiedAt?: string;
-  faceBiometricToken?: string;
 }
 
-export type AuthInitialTab = 'facelogin' | 'whatsapp' | 'merchant' | 'courier' | 'register';
+export type AuthInitialTab = 'google' | 'login' | 'merchant' | 'courier' | 'register';
 
-export type ServiceType = 
+export type ServiceType =
   | 'ride'       // Antar Jemput
   | 'food'       // Kuliner
   | 'delivery'   // Paket Cepat
@@ -52,6 +50,7 @@ export type ServiceType =
 
 export interface Merchant {
   id: string;
+  ownerId?: string;
   name: string;
   category: string;
   serviceType: 'food' | 'grocery' | 'pharmacy' | 'umkm';
@@ -87,7 +86,9 @@ export interface Product {
   storeName?: string;
   storeType?: 'warung_makan' | 'jajanan' | 'warung_sembako' | 'minuman' | 'apotek' | 'umkm';
   salesCount?: number;
+  clickCount?: number;
   rating?: number;
+  createdAt?: string;
 }
 
 export interface CartItem {
@@ -98,13 +99,89 @@ export interface CartItem {
 
 export type OrderStatus =
   | 'pending'
-  | 'merchant_accepted'
   | 'courier_assigned'
+  | 'merchant_accepted'
   | 'picked_up'
   | 'on_delivery'
   | 'delivered'
   | 'completed'
   | 'cancelled';
+
+export interface CourierStageDefinition {
+  step: number;
+  status: OrderStatus;
+  shortLabel: string;
+  label: string;
+  description: string;
+  progressPercent: number;
+}
+
+/**
+ * 6 Tahap Kurir AWD Arjawinangun:
+ * 1. Terima Order (courier_assigned)
+ * 2. Tiba di Toko (merchant_accepted)
+ * 3. Pesanan Diambil (picked_up)
+ * 4. Dalam Perjalanan (on_delivery)
+ * 5. Tiba & Tagih COD (delivered)
+ * 6. Selesai & Poin Masuk (completed)
+ */
+export const COURIER_SIX_STAGES: CourierStageDefinition[] = [
+  {
+    step: 1,
+    status: 'courier_assigned',
+    shortLabel: 'Terima',
+    label: 'Order Diterima Kurir',
+    description: 'Kurir sedang menuju toko atau titik jemput',
+    progressPercent: 17
+  },
+  {
+    step: 2,
+    status: 'merchant_accepted',
+    shortLabel: 'Di Toko',
+    label: 'Tiba di Toko / Jemput',
+    description: 'Pesanan sedang disiapkan & dicek ulang',
+    progressPercent: 33
+  },
+  {
+    step: 3,
+    status: 'picked_up',
+    shortLabel: 'Diambil',
+    label: 'Pesanan Diambil',
+    description: 'Barang sudah di tangan kurir dan siap meluncur',
+    progressPercent: 50
+  },
+  {
+    step: 4,
+    status: 'on_delivery',
+    shortLabel: 'Antar',
+    label: 'Dalam Perjalanan Antar',
+    description: 'Kurir sedang menuju alamat tujuan pelanggan',
+    progressPercent: 67
+  },
+  {
+    step: 5,
+    status: 'delivered',
+    shortLabel: 'Tiba',
+    label: 'Tiba & Konfirmasi COD',
+    description: 'Kurir tiba di lokasi, terima pembayaran langsung',
+    progressPercent: 85
+  },
+  {
+    step: 6,
+    status: 'completed',
+    shortLabel: 'Selesai',
+    label: 'Selesai & Poin Masuk',
+    description: 'Pesanan tuntas dan poin reward telah ditambahkan',
+    progressPercent: 100
+  }
+];
+
+export function getOrderProgressPercent(status: OrderStatus): number {
+  if (status === 'pending') return 8;
+  if (status === 'cancelled') return 0;
+  const stage = COURIER_SIX_STAGES.find(s => s.status === status);
+  return stage ? stage.progressPercent : 10;
+}
 
 // Pure direct payments: COD, QRIS langsung, Transfer Manual (No stored app balance)
 export type PaymentMethod = 'cod' | 'qris' | 'bank_transfer';
@@ -144,6 +221,7 @@ export interface Order {
   courierEarned: number;
   merchantEarned: number;
   platformCommission: number;
+  pointsAwarded?: number;
   createdAt: string;
   estimatedMinutes: number;
   progressPercent: number;
@@ -151,6 +229,17 @@ export interface Order {
   courierCredibility?: CredibilityScore;
   merchantCredibility?: CredibilityScore;
   isAntiFakeOrderConfirmed?: boolean;
+}
+
+export interface FeedbackItem {
+  id: string;
+  userId: string;
+  userName: string;
+  category: 'saran' | 'keluhan' | 'apresiasi' | 'fitur';
+  message: string;
+  rating: number;
+  status: 'open' | 'reviewed';
+  createdAt: string;
 }
 
 export interface ChatMessage {
@@ -257,31 +346,31 @@ export interface EmergencyRequest {
 }
 
 // Direktori Jasa & Keahlian Warga Lokal (By Wong Nangun)
-export type LocalServiceCategory = 
-  | 'pertukangan' 
-  | 'elektronik' 
-  | 'kebersihan' 
-  | 'otomotif' 
-  | 'personal' 
-  | 'jahit' 
+export type LocalServiceCategory =
+  | 'pertukangan'
+  | 'elektronik'
+  | 'kebersihan'
+  | 'otomotif'
+  | 'personal'
+  | 'jahit'
   | 'lainnya';
 
 export interface LocalServiceItem {
   id: string;
   name: string;
-  skillTitle: string; // Contoh: "Tukang Ledeng & Pompa Air", "Teknisi AC & Kulkas", "Tukang Cukur Panggilan"
+  skillTitle: string;
   category: LocalServiceCategory;
   categoryLabel: string;
   avatar: string;
   phone: string;
-  whatsappNumber: string; // e.g. "6281234567890"
+  whatsappNumber: string;
   experienceYears: number;
-  district: string; // e.g. "Jungjang, Arjawinangun"
+  district: string;
   address: string;
-  priceEstimate: string; // e.g. "Mulai Rp 50.000 / panggil"
+  priceEstimate: string;
   description: string;
   tags: string[];
-  credibilityScore: CredibilityScore; // e.g. { plus: 420, minus: 0, totalScore: 420 }
+  credibilityScore: CredibilityScore;
   rating: number;
   reviewCount: number;
   isAvailable: boolean;
